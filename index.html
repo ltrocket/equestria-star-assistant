@@ -1,0 +1,752 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="《小马国之星》在线规则与卡牌图鉴">
+<title>小马国之星 · 规则与图鉴</title>
+<style>
+*{box-sizing:border-box}
+html,body,#app-shell{background-color:var(--shell-bg)}
+html,body{height:100%;margin:0;overflow:hidden}body{font-family:"Microsoft YaHei UI","Microsoft YaHei","Segoe UI",sans-serif;font-size:12px;color:var(--shell-text);background:var(--shell-bg)}button,input{font:inherit;color:inherit}button{cursor:pointer}button:disabled{cursor:default;opacity:.42}button:focus-visible,input:focus-visible,[role=separator]:focus-visible{outline:2px solid #2784c4;outline-offset:1px}
+#app-shell{display:flex;flex-direction:column;height:100%;height:100dvh}#toolbar{display:flex;align-items:center;gap:5px;padding:5px 7px;min-height:38px;flex-shrink:0;background:var(--shell-bg);border-bottom:1px solid var(--edge)}#toolbar>button,#top-search-button{height:28px;padding:3px 9px;border:1px solid transparent;border-radius:2px;background:transparent;white-space:nowrap}#toolbar button:hover:not(:disabled){background:var(--hover);border-color:var(--edge)}#toolbar #settings-toggle{margin-left:5px;border-color:var(--edge);background:var(--pane-bg)}#top-search{display:flex;align-items:center;flex:1;min-width:100px;margin:0 4px 0 7px;background:var(--pane-bg);border:1px solid var(--edge);border-radius:2px;height:28px}#top-query{border:0;outline:0!important;background:transparent;flex:1;min-width:0;padding:3px 8px;height:26px}#top-query::placeholder{color:var(--shell-text);opacity:.65}#top-search-button{display:flex;align-items:center;justify-content:center;flex-shrink:0;width:34px;padding:3px 6px}
+#workspace{display:flex;flex:1;min-height:0;position:relative}#sidebar{width:var(--sidebar-width);flex-shrink:0;overflow:auto;background:var(--pane-bg);padding:4px 0;color:var(--shell-text);scrollbar-color:var(--edge) var(--pane-bg)}#tree,#tree ul{list-style:none;padding:0;margin:0}#tree ul{padding-left:18px}#tree li{list-style:none;margin:0;padding:0}#tree [hidden]{display:none!important}.tree-row{display:flex;align-items:center;height:25px;padding:0 3px;white-space:nowrap}[role=treeitem][aria-expanded] > .tree-row{touch-action:manipulation;cursor:pointer;user-select:none}.tree-row:hover{background:var(--hover)}.tree-row.selected{background:var(--selection)}.tree-toggle,.tree-toggle-spacer{display:inline-flex;align-items:center;justify-content:center;width:18px;height:21px;padding:0;flex-shrink:0;border:0;background:transparent;color:inherit}.tree-toggle::before{content:"+";display:inline-flex;align-items:center;justify-content:center;width:10px;height:10px;border:1px solid var(--edge);font:11px Arial,sans-serif;line-height:10px}.tree-toggle[aria-expanded=true]::before{content:"−"}.tree-link{display:block;flex:1;min-width:max-content;border:0;background:none;text-align:left;text-decoration:none;color:inherit;font:inherit;padding:3px 4px;height:25px;line-height:19px}.tree-link:focus-visible{outline-offset:-2px}.tree-link[aria-current=page]{font-weight:600}
+#splitter{width:5px;flex-shrink:0;background:var(--shell-bg);border-left:1px solid var(--edge);cursor:col-resize;touch-action:none}#splitter:hover,#splitter.dragging{background:var(--hover)}body.resizing iframe{pointer-events:none}body.resizing{user-select:none;cursor:col-resize}#reading-pane{flex:1;min-width:0;min-height:0;background:var(--pane-bg)}#reader-frame{display:block;border:0;width:100%;height:100%;background:var(--pane-bg)}#sidebar-toggle{display:none}#sidebar-shade{display:none}#status{position:fixed;bottom:8px;right:12px;max-width:80%;padding:5px 9px;background:var(--pane-bg);border:1px solid var(--edge);border-radius:2px;z-index:30;pointer-events:none}#status:empty{display:none}
+.tree-row{height:auto;min-height:40px;padding:1px 4px;white-space:normal;border-radius:5px;position:relative}
+.tree-link{font-size:16px;line-height:1.5;height:auto;min-height:38px;min-width:0;white-space:normal;overflow-wrap:anywhere;padding:7px 6px}
+#tree>li{margin:3px 0}
+.tree-row.selected{background:var(--selection)!important;box-shadow:inset 3px 0 #26739e}
+:root {
+  color-scheme: light;
+  --shell-bg: #fcf8ee; --pane-bg: #fffdf7; --shell-text: #272736;
+  --muted: #626271; --edge: #e6dfcf; --hover: #f3ecdc; --selection: #f9e8b3;
+  --accent: #614018; --accent-strong: #ffcd62; --accent-ink: #271b27;
+  --tile: #f6f0e2; --nav: #fffdf7; --rule: #eaddbc; --warning: #fff1c7;
+  --sidebar-width: 244px; --radius: 18px;
+}
+:root.darkmode {
+  color-scheme: dark;
+  --shell-bg: #242333; --pane-bg: #2b2a3b; --shell-text: #f4eef8;
+  --muted: #ccc3d2; --edge: #484551; --hover: #393649; --selection: #50422e;
+  --accent: #ffd37e; --accent-strong: #ffd37e; --accent-ink: #251b2e;
+  --tile: #323044; --nav: #2b2a3b; --rule: #635438; --warning: #423522;
+}
+body {font: 16px/1.65 "Microsoft YaHei UI","Microsoft YaHei","Noto Sans SC","PingFang SC","Segoe UI",sans-serif}
+a {color: var(--accent)}
+button, input {font: inherit}
+[hidden] {display: none !important}
+#app-shell {padding: 0}
+#toolbar {padding: max(9px,env(safe-area-inset-top)) max(22px,env(safe-area-inset-right)) 9px max(22px,env(safe-area-inset-left)); gap: 20px; min-height: 69px; background: var(--nav)}
+.brand {display: flex; align-items: center; gap: 10px; font-weight: 750; white-space: nowrap}
+.brand-icon {display: grid; place-items: center; width: 37px; height: 37px; border-radius: 12px; background: var(--accent-strong); color: var(--accent-ink)}
+.brand-icon svg {width: 22px; height: 22px}
+.main-nav {display: flex; gap: 4px; min-width: 0}
+.main-nav a {min-height: 44px; display: grid; place-content: center; padding: 0 15px; border-radius: 10px; white-space: nowrap; color: var(--shell-text); text-decoration: none; font-weight: 650}
+.main-nav a:hover {background: var(--hover)}
+.main-nav a[aria-current=page] {background: var(--selection); color: var(--accent)}
+#toolbar > #theme {margin-left: auto; display: grid; place-items: center; width: 44px; min-width: 44px; height: 44px; border: 1px solid var(--edge); border-radius: 11px; padding: 0}
+#theme svg {width: 21px; height: 21px}
+#workspace {min-height: 0}
+#sidebar {padding: 26px 14px 22px; background: var(--nav); border-right: 1px solid var(--edge)}
+.sidebar-title {font-size: 13px; color: var(--muted); margin: 0 9px 10px}
+.tree-row {padding: 0; box-shadow: none; margin: 2px 0}
+.tree-row.selected {box-shadow: none}
+.tree-link {display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 11px; border: 0; background: transparent; color: inherit; border-radius: 8px; cursor: pointer; text-decoration: none}
+.tree-link:hover {background: var(--hover)}
+.tree-link[aria-current] {color: var(--accent); background: var(--selection)}
+.nav-count {font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums}
+.side-rule {border-top: 1px solid var(--edge); margin-top: 14px; padding-top: 13px}
+#reading-pane {overflow: auto; scrollbar-color: var(--edge) var(--pane-bg)}
+.content {max-width: 1260px; margin: 0 auto; padding: 30px 40px max(42px,env(safe-area-inset-bottom))}
+.heading {display: flex; align-items: end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 19px}
+h1,h2,h3,p {margin-top: 0}
+h1 {font-size: clamp(31px,4vw,49px); line-height: 1.17; margin-bottom: 8px; letter-spacing: -.03em}
+h2 {font-size: clamp(21px,2.5vw,27px); line-height: 1.35; margin-bottom: 10px}
+h3 {font-size: 17px; margin-bottom: 6px}
+.subtle {color: var(--muted); margin-bottom: 0}
+.search-form {display: flex; align-items: center; gap: 9px; margin: 0; min-height: 47px; min-width: min(100%,280px); padding: 0 12px; border: 1px solid var(--edge); border-radius: 12px; background: var(--nav)}
+.search-form svg {width: 20px; height: 20px; flex-shrink: 0; color: var(--muted)}
+.search-form:focus-within {border-color: var(--accent)}
+.search-form input {width: 100%; min-width: 0; color: var(--shell-text); background: transparent; padding: 8px 0; border: 0; outline: none}
+.search-form input:focus-visible {outline: none}
+.surface {border: 1px solid var(--edge); border-radius: var(--radius); background: var(--nav)}
+.rules-layout {display: grid; gap: 14px}
+.rule-section {padding: 21px clamp(15px,3vw,30px); scroll-margin-top: 15px}
+.rule-section p {margin: 0; overflow-wrap: anywhere; white-space: pre-line}
+.rule-section p + p {margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--edge)}
+.rule-section p a {font-weight: 650; text-underline-offset: 3px}
+.rule-section p a:hover {text-decoration-thickness: 2px}
+.note {padding: 13px 16px; margin-bottom: 19px; border: 1px solid var(--rule); background: var(--warning); border-radius: 12px}
+.bar {display: flex; gap: 11px; justify-content: space-between; align-items: center; margin-bottom: 13px}
+.bar .toggle {display: inline-flex; align-items: center; gap: 7px; min-height: 41px; white-space: nowrap}
+.toggle input {accent-color: var(--accent)}
+.catalog-grid {display: grid; align-items:start; grid-template-columns: repeat(auto-fill,minmax(min(100%,200px),1fr)); gap: 14px}
+.subfilters {display:flex; flex-wrap:wrap; gap:7px; margin:0 0 14px}
+.subfilters button {font:inherit; color:var(--shell-text); background:var(--nav); border:1px solid var(--edge); border-radius:8px; min-height:40px; padding:5px 14px}
+.subfilters button[aria-pressed="true"] {background:var(--selection); color:var(--accent); border-color:var(--accent); font-weight:700}
+.card {text-align: left; color: var(--shell-text); overflow: hidden; display: flex; flex-direction: column; min-width: 0; background: var(--nav); border: 1px solid var(--edge); border-radius: 14px; padding: 0}
+.card:hover {border-color: var(--accent); box-shadow: 0 3px 12px #312b2b21}
+.card-face {display: flex; align-items: center; justify-content: center; width: 100%; height: clamp(135px,23vw,223px); padding: 9px; background: var(--tile); overflow: hidden}
+.card-face img {width: 100%; height: 100%; object-fit: contain}
+.card-face.portrait,.card-face.landscape {height:auto; padding:5px}
+.card-face.portrait {aspect-ratio:2/3}
+.card-face.landscape {aspect-ratio:3/2}
+.card-face.portrait img,.card-face.landscape img {border-radius:6px; min-height:0}
+.card-caption {display: grid; gap: 2px; padding: 10px 12px 13px; line-height: 1.45; width: 100%}
+.card-name {font-weight: 710; overflow-wrap: anywhere}
+.card-meta {display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; column-gap: 5px; font-size: 12px; color: var(--muted)}
+.badge {color: var(--accent); font-weight: 700; font-size: 11px; background: var(--selection); border-radius: 20px; padding: 2px 6px}
+.empty {padding: 24px; color: var(--muted)}
+.pagination {display: flex; align-items: center; justify-content: center; gap: 16px; margin: 20px 0 5px}
+.action {display: inline-flex; align-items: center; justify-content: center; min-height: 43px; padding: 5px 13px; border-radius: 9px; border: 1px solid var(--edge); color: var(--shell-text); background: var(--nav); text-decoration: none}
+.action:hover:not(:disabled) {background: var(--hover)}
+.mini-nav {display: none}
+.media-help {margin: 0; padding: 11px 14px; color: var(--muted); border-bottom: 1px solid var(--edge); background: var(--nav)}
+.media-help label {margin-left: 8px; cursor: pointer; color: var(--accent); text-decoration: underline}
+.media-help input {position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden}
+.media-help label:focus-within {outline: 2px solid var(--accent)}
+.image-unavailable {color: var(--muted); font-size: 13px; text-align: center}
+#viewer {width: min(950px,calc(100% - 28px)); max-height: 92dvh; padding: 0; color: var(--shell-text); background: var(--pane-bg); border: 1px solid var(--edge); border-radius: var(--radius); box-shadow: 0 16px 70px #0005; overflow: auto}
+#viewer::backdrop {background: #171322b0}
+.viewer-bar {position: sticky; top: 0; z-index: 1; background: var(--nav); border-bottom: 1px solid var(--edge); display: flex; justify-content: space-between; align-items: center; gap: 9px; padding: 10px 15px}
+.viewer-bar h2 {margin: 0}
+.viewer-body {display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; padding: 16px}
+.viewer-changes {border: 1px solid var(--edge); border-inline-start: 4px solid var(--accent); border-radius: 10px; padding: 10px 14px; background: var(--tile); line-height: 1.55}
+.viewer-changes h3 {font-size: 1rem; margin: 0}
+.viewer-changes p {margin: 4px 0 0}
+.project-credit {margin-top:36px;padding:18px 0;border-top:1px solid var(--edge);color:var(--muted);line-height:1.6}
+.project-credit p {margin:6px 0 0}
+.viewer-media {display: grid; align-content: start; justify-items: center; gap: 13px; min-width: 0}
+#hover-preview {position: fixed; display:flex; flex-direction:column; z-index: 80; pointer-events:none; max-height:calc(100dvh - 16px); overflow:hidden; padding:10px; color:var(--shell-text); background:var(--nav); border:1px solid var(--edge); border-radius:14px; box-shadow:0 10px 38px #20192d45}
+#hover-preview img {display:block; flex:1 1 auto; min-height:0; width:100%; height:auto; max-height:calc(100dvh - 80px); object-fit:contain}
+#hover-preview p {flex:0 1 auto; margin:8px 4px 0; font-size:14px; line-height:1.55; white-space:pre-line; overflow:auto}
+#viewer.zoomed .viewer-media {display:block; overflow:auto}
+#viewer.zoomed #viewer-image {width:auto; max-width:none; max-height:none; margin:0 auto}
+#viewer.zoomed .viewer-actions {position:sticky; left:0; margin-top:10px}
+#viewer-image {display: block; max-width: 100%; max-height: 64dvh; object-fit: contain}
+.viewer-copy {min-width: 0}
+.viewer-copy p {white-space: pre-line; overflow-wrap: anywhere}
+.viewer-actions {display: flex; justify-content: center; flex-wrap: wrap; gap: 8px}
+.viewer-nav {display: flex; justify-content: space-between; padding: 0 16px 16px; gap: 12px}
+.rule-page {max-width: min(100%,650px); display: block; margin: auto}
+.update-record {margin-top: 18px}
+.update-record summary {min-height: 44px; padding: 10px 14px; color: var(--muted); cursor: pointer}
+.update-record[open] > summary {border-bottom: 1px solid var(--edge)}
+.update-body {padding: 14px}
+.current-rules .rule-section {max-width: 94ch; width: 100%}
+.current-rules .rule-section h3 {color:var(--accent); margin:20px 0 5px}
+.current-rules .rule-section p+p {border:0;padding:0;margin-top:8px}
+.rule-table {border-collapse:collapse;margin:12px 0 18px; min-width:min(360px,100%)}
+.rule-table th,.rule-table td {padding:6px 14px;text-align:left;border-bottom:1px solid var(--edge)}
+.rule-table th {background:var(--tile)}
+:focus-visible {outline: 2px solid #2784c4; outline-offset: 2px}
+@media (max-width: 860px) {
+  #sidebar {display: none}
+  .mini-nav {display: flex; align-items: center; gap: 7px; overflow-x: auto; padding: 3px 2px 10px; margin-bottom: 7px}
+  .mini-nav a {width: auto; min-height: 44px; white-space: nowrap; flex: 0 0 auto; border: 1px solid var(--edge)}
+  .content {padding: 21px 20px max(28px,env(safe-area-inset-bottom))}
+}
+@media (max-width: 530px) {
+  #toolbar {gap: 5px; padding-left: max(9px, env(safe-area-inset-left)); padding-right: max(9px,env(safe-area-inset-right))}
+  .brand {font-size: 14px; gap: 5px}
+  .brand-icon {width: 28px; height: 28px; border-radius: 8px}
+  .brand-icon svg {width: 17px; height: 17px}
+  .main-nav a {padding: 0 8px; font-size: 14px}
+  #toolbar > #theme {width: 40px; min-width: 40px}
+  .content {padding-left: 13px; padding-right: 13px}
+  .heading {gap: 12px}
+  .heading .search-form {width: 100%}
+  .catalog-grid {grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px}
+  .card-caption {padding: 8px}
+  .viewer-body {grid-template-columns: 1fr; gap: 10px}
+  #viewer-image {max-height: 54dvh}
+  .toggle {font-size: 13px}
+}
+</style>
+</head>
+<body>
+<div id="app-shell">
+  <header id="toolbar" aria-label="阅读工具栏">
+    <div class="brand">
+      <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 1 2.8 7.2L23 12l-8.2 3.6L12 23l-2.8-7.4L1 12l8.2-3.8L12 1Z"/></svg></span>
+      <span>小马国之星助手</span>
+    </div>
+    <nav class="main-nav" aria-label="板块">
+      <a id="nav-rules" href="#view=rules">规则介绍</a>
+      <a id="nav-cards" href="#view=cards">角色卡</a>
+    </nav>
+    <button id="theme" type="button" aria-label="切换亮色或深色" title="切换亮色或深色"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20.1 15.1A8.5 8.5 0 0 1 8.9 3.9a8.5 8.5 0 1 0 11.2 11.2Z"/></svg></button>
+  </header>
+  <div id="workspace">
+    <aside id="sidebar" aria-label="当前板块目录">
+      <p id="sidebar-title" class="sidebar-title"></p>
+      <ul id="tree"></ul>
+    </aside>
+    <main id="reading-pane">
+      <div id="content" class="content"></div>
+    </main>
+  </div>
+</div>
+<template id="project-credit">
+  <footer class="project-credit">
+    <strong>小马国之星助手 · Equestria Star Assistant</strong>
+    <p>ltrocket 制作的非官方学习助手，用于查阅规则、热更新和卡牌。桌游《小马国之星》（Equestria Star）由原作者制作，原作封面署名 Board Game Is Magic。ltrocket 仅制作本助手。</p>
+  </footer>
+</template>
+<aside id="hover-preview" hidden aria-hidden="true"></aside>
+<dialog id="viewer" aria-labelledby="viewer-title">
+  <div class="viewer-bar"><h2 id="viewer-title"></h2><button type="button" id="viewer-close" class="action" autofocus>关闭</button></div>
+  <div id="viewer-body" class="viewer-body">
+    <section id="viewer-changes" class="viewer-changes" aria-label="现行卡牌结算" hidden></section>
+    <div class="viewer-media">
+      <img id="viewer-image" alt="">
+      <div class="viewer-actions"><button id="viewer-zoom" class="action" type="button">放大阅读</button><a id="viewer-original" class="action" download>保存这张图片</a><button id="viewer-flip" class="action" type="button">查看牌背</button></div>
+    </div>
+    <div id="viewer-copy" class="viewer-copy"></div>
+  </div>
+  <div id="viewer-nav" class="viewer-nav">
+    <button id="viewer-prev" class="action" type="button">上一张</button>
+    <button id="viewer-next" class="action" type="button">下一张</button>
+  </div>
+</dialog>
+<template id="search-icon"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m15 15 6 6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></template>
+<script id="site-data" type="application/json">{"categories":[{"id":"characters","label":"角色卡","count":10},{"id":"companions","label":"伙伴卡","count":40},{"id":"villains","label":"反派卡","count":7},{"id":"quests","label":"任务卡","count":66},{"id":"story","label":"主线任务","count":7},{"id":"gear","label":"道具卡","count":37},{"id":"treasure","label":"宝藏卡","count":18}],"cards":[{"id":"65100","category":"characters","title":"大布莱恩","aliases":["大布莱恩"],"file":"卡牌图片/角色卡/01 大布莱恩.png","back":"牌背图片/角色卡.jpg","size":[1442,2151],"updates":[["2",0]],"groups":["characters"],"typeLabel":"角色卡","patched":true},{"id":"65101","category":"characters","title":"丹青","aliases":["丹青"],"file":"卡牌图片/角色卡/02 丹青.png","back":"牌背图片/角色卡.jpg","size":[1442,2151],"updates":[["2",1]],"groups":["characters"],"typeLabel":"角色卡","patched":true},{"id":"65102","category":"characters","title":"夜灵","aliases":["夜灵"],"file":"卡牌图片/角色卡/03 夜灵.png","back":"牌背图片/角色卡.jpg","size":[1441,2151],"updates":[],"groups":["characters"],"typeLabel":"角色卡","patched":false},{"id":"65103","category":"characters","title":"浊星","aliases":["浊星"],"file":"卡牌图片/角色卡/04 浊星.png","back":"牌背图片/角色卡.jpg","size":[1442,2151],"updates":[["2",2]],"groups":["characters"],"typeLabel":"角色卡","patched":true},{"id":"65104","category":"characters","title":"蛋黄","aliases":["蛋黄"],"file":"卡牌图片/角色卡/05 蛋黄.png","back":"牌背图片/角色卡.jpg","size":[1442,2150],"updates":[],"groups":["characters"],"typeLabel":"角色卡","patched":false},{"id":"65105","category":"characters","title":"循雨","aliases":["循雨"],"file":"卡牌图片/角色卡/06 循雨.png","back":"牌背图片/角色卡.jpg","size":[1442,2150],"updates":[],"groups":["characters"],"typeLabel":"角色卡","patched":false},{"id":"65106","category":"characters","title":"正负等式","aliases":["正负等式"],"file":"卡牌图片/角色卡/07 正负等式.png","back":"牌背图片/角色卡.jpg","size":[1441,2150],"updates":[],"groups":["characters"],"typeLabel":"角色卡","patched":false},{"id":"65107","category":"characters","title":"红方","aliases":["红方"],"file":"卡牌图片/角色卡/08 红方.png","back":"牌背图片/角色卡.jpg","size":[1442,2150],"updates":[],"groups":["characters"],"typeLabel":"角色卡","patched":false},{"id":"65108","category":"characters","title":"橙羽","aliases":["橙羽"],"file":"卡牌图片/角色卡/09 橙羽.png","back":"牌背图片/角色卡.jpg","size":[1442,2151],"updates":[],"groups":["characters"],"typeLabel":"角色卡","patched":false},{"id":"65109","category":"characters","title":"机遇骰子","aliases":["机遇骰子"],"file":"卡牌图片/角色卡/10 机遇骰子.png","back":"牌背图片/角色卡.jpg","size":[1442,2151],"updates":[["2",3]],"groups":["characters"],"typeLabel":"角色卡","patched":true},{"id":"66100","category":"companions","title":"摩德派","aliases":["Maud Pie","摩德派","灰琪"],"file":"卡牌图片/伙伴卡/01 Maud Pie.png","back":"牌背图片/伙伴卡.png","size":[1442,2151],"updates":[],"groups":["companions"],"typeLabel":"普通伙伴牌 · 占栏但不视为伙伴","patched":false},{"id":"66101","category":"companions","title":"镇长","aliases":["Mayor","镇长","市长"],"file":"卡牌图片/伙伴卡/02 Mayor.png","back":"牌背图片/伙伴卡.png","size":[1442,2151],"updates":[],"groups":["companions"],"typeLabel":"普通伙伴","patched":false},{"id":"66102","category":"companions","title":"苹果丽丽","aliases":["Apple Bloom","苹果丽丽"],"file":"卡牌图片/伙伴卡/03 Apple Bloom.png","back":"牌背图片/伙伴卡.png","size":[1441,2151],"updates":[],"groups":["companions"],"typeLabel":"普通伙伴","patched":false},{"id":"66103","category":"companions","title":"糖糖","aliases":["Bon Bon","糖糖"],"file":"卡牌图片/伙伴卡/04 Bon Bon.png","back":"牌背图片/伙伴卡.png","size":[1442,2151],"updates":[["5",14]],"groups":["companions"],"typeLabel":"普通伙伴","patched":true},{"id":"66104","category":"companions","title":"小呆","aliases":["Derpy Hooves","小呆"],"file":"卡牌图片/伙伴卡/05 Derpy Hooves.png","back":"牌背图片/伙伴卡.png","size":[1442,2151],"updates":[],"groups":["companions"],"typeLabel":"普通伙伴牌 · 占栏但不视为伙伴","patched":false},{"id":"66105","category":"companions","title":"奥克塔维亚","aliases":["Octavia Melody","奥克塔维亚","章鱼"],"file":"卡牌图片/伙伴卡/06 Octavia Melody.png","back":"牌背图片/伙伴卡.png","size":[1442,2151],"updates":[],"groups":["companions"],"typeLabel":"普通伙伴","patched":false},{"id":"66106","category":"companions","title":"音韵公主","aliases":["Princess Cadance","音韵公主"],"file":"卡牌图片/伙伴卡/07 Princess Cadance.png","back":"牌背图片/伙伴卡.png","size":[1442,2151],"updates":[],"groups":["companions"],"typeLabel":"普通伙伴","patched":false},{"id":"66107","category":"companions","title":"苹果杰克","aliases":["Apple Jack","苹果杰克","苹果嘉儿"],"file":"卡牌图片/伙伴卡/08 Apple Jack.png","back":"牌背图片/伙伴卡.png","size":[1441,2151],"updates":[],"groups":["companions"],"typeLabel":"普通伙伴","patched":false},{"id":"66108","category":"companions","title":"麦托什","aliases":["Big Macintosh","麦托什","大麦"],"file":"卡牌图片/伙伴卡/09 Big Macintosh.png","back":"牌背图片/伙伴卡.png","size":[1442,2151],"updates":[],"groups":["companions"],"typeLabel":"普通伙伴","patched":false},{"id":"66109","category":"companions","title":"Dj-pon 3","aliases":["Vinyl Scratch","Dj-pon 3","DJ PON-3","维尼尔"],"file":"卡牌图片/伙伴卡/10 Vinyl Scratch.png","back":"牌背图片/伙伴卡.png","size":[1442,2151],"updates":[["5",16]],"groups":["companions"],"typeLabel":"普通伙伴","patched":true},{"id":"66110","category":"companions","title":"可可帕梅","aliases":["Coco Pommel","可可帕梅"],"file":"卡牌图片/伙伴卡/11 Coco Pommel.png","back":"牌背图片/伙伴卡.png","size":[1442,2150],"updates":[["5",11]],"groups":["companions"],"typeLabel":"普通伙伴","patched":true},{"id":"66111","category":"companions","title":"和煦光流","aliases":["Cozy Glow","和煦光流","可西光辉"],"file":"卡牌图片/伙伴卡/12 Cozy Glow.png","back":"牌背图片/伙伴卡.png","size":[1442,2150],"updates":[["1",0],["5",2]],"groups":["companions"],"typeLabel":"普通伙伴","patched":true,"modifier":{"before":"判定难度 −1","now":"「终末之末」在你拥有提雷克或邪茧时生效，你的判定结果 +1。"}},{"id":"66112","category":"companions","title":"起司三明治","aliases":["Cheese Sandwich","起司三明治","芝士三明治"],"file":"卡牌图片/伙伴卡/13 Cheese Sandwich.png","back":"牌背图片/伙伴卡.png","size":[1441,2150],"updates":[["5",13]],"groups":["companions"],"typeLabel":"普通伙伴","patched":true},{"id":"66113","category":"companions","title":"天马无畏","aliases":["Daring Do","天马无畏"],"file":"卡牌图片/伙伴卡/14 Daring Do.png","back":"牌背图片/伙伴卡.png","size":[1442,2150],"updates":[["5",9]],"groups":["companions"],"typeLabel":"普通伙伴牌 · 占栏但不视为伙伴","patched":true},{"id":"66114","category":"companions","title":"提亚拉&席尔瓦","aliases":["Diamond Tiara","提亚拉&席尔瓦","提亚拉","席尔瓦","钻石冠"],"file":"卡牌图片/伙伴卡/15 Diamond Tiara.png","back":"牌背图片/伙伴卡.png","size":[1442,2150],"updates":[["5",10]],"groups":["companions"],"typeLabel":"普通伙伴","patched":true},{"id":"66115","category":"companions","title":"胡博士","aliases":["Doctor Whooves","胡博士","神秘博士"],"file":"卡牌图片/伙伴卡/16 Doctor Whooves.png","back":"牌背图片/伙伴卡.png","size":[1442,2151],"updates":[],"groups":["companions"],"typeLabel":"普通伙伴牌 · 占栏但不视为伙伴","patched":false},{"id":"66116","category":"companions","title":"小蝶","aliases":["Fluttershy","小蝶","柔柔"],"file":"卡牌图片/伙伴卡/17 Fluttershy.png","back":"牌背图片/伙伴卡.png","size":[1442,2151],"updates":[["5",6]],"groups":["companions"],"typeLabel":"普通伙伴牌 · 占栏但不视为伙伴","patched":true},{"id":"66117","category":"companions","title":"闪卫","aliases":["Flash Sentry","闪卫","闪电卫兵"],"file":"卡牌图片/伙伴卡/18 Flash Sentry.png","back":"牌背图片/伙伴卡.png","size":[1441,2151],"updates":[],"groups":["companions"],"typeLabel":"普通伙伴","patched":false},{"id":"66118","category":"companions","title":"天琴","aliases":["Lyra Heartstrings","天琴"],"file":"卡牌图片/伙伴卡/19 Lyra Heartstrings.png","back":"牌背图片/伙伴卡.png","size":[1442,2151],"updates":[["5",15]],"groups":["companions"],"typeLabel":"普通伙伴","patched":true},{"id":"66119","category":"companions","title":"史密斯婆婆","aliases":["Granny Smith","史密斯婆婆"],"file":"卡牌图片/伙伴卡/20 Granny Smith.png","back":"牌背图片/伙伴卡.png","size":[1442,2151],"updates":[],"groups":["companions"],"typeLabel":"普通伙伴","patched":false},{"id":"66400","category":"companions","title":"塞拉斯蒂娅公主","aliases":["Princess Celestia","塞拉斯蒂娅公主","宇宙公主"],"file":"卡牌图片/伙伴卡/21 Princess Celestia.png","back":"牌背图片/伙伴卡.png","size":[1442,2151],"updates":[["5",0]],"groups":["companions"],"typeLabel":"普通伙伴 · 不占伙伴栏","patched":true},{"id":"66401","category":"companions","title":"露娜公主","aliases":["Princess Luna","露娜公主","月亮公主"],"file":"卡牌图片/伙伴卡/22 Princess Luna.png","back":"牌背图片/伙伴卡.png","size":[1442,2151],"updates":[["5",1]],"groups":["companions"],"typeLabel":"普通伙伴","patched":true},{"id":"66402","category":"companions","title":"瑞瑞","aliases":["Rarity","瑞瑞","珍奇"],"file":"卡牌图片/伙伴卡/23 Rarity.png","back":"牌背图片/伙伴卡.png","size":[1441,2151],"updates":[["5",4]],"groups":["companions"],"typeLabel":"普通伙伴","patched":true},{"id":"66403","category":"companions","title":"甜心宝宝","aliases":["Sweetie Belle","甜心宝宝","甜贝儿"],"file":"卡牌图片/伙伴卡/24 Sweetie Belle.png","back":"牌背图片/伙伴卡.png","size":[1442,2151],"updates":[],"groups":["companions"],"typeLabel":"普通伙伴","patched":false},{"id":"66404","category":"companions","title":"泽科拉","aliases":["Zecora","泽科拉"],"file":"卡牌图片/伙伴卡/25 Zecora.png","back":"牌背图片/伙伴卡.png","size":[1442,2151],"updates":[],"groups":["companions"],"typeLabel":"普通伙伴牌 · 占栏但不视为伙伴","patched":false},{"id":"66405","category":"companions","title":"萍琪派","aliases":["Pinkie Pie","萍琪派","碧琪"],"file":"卡牌图片/伙伴卡/26 Pinkie Pie.png","back":"牌背图片/伙伴卡.png","size":[1442,2150],"updates":[["5",5]],"groups":["companions"],"typeLabel":"普通伙伴","patched":true},{"id":"66406","category":"companions","title":"云宝","aliases":["Rainbow Dash","云宝"],"file":"卡牌图片/伙伴卡/27 Rainbow Dash.png","back":"牌背图片/伙伴卡.png","size":[1442,2150],"updates":[],"groups":["companions"],"typeLabel":"普通伙伴","patched":false},{"id":"66407","category":"companions","title":"闪耀盔甲","aliases":["Shining Armor","闪耀盔甲","银甲闪闪"],"file":"卡牌图片/伙伴卡/28 Shining Armor.png","back":"牌背图片/伙伴卡.png","size":[1441,2150],"updates":[],"groups":["companions"],"typeLabel":"普通伙伴","patched":false},{"id":"66408","category":"companions","title":"飞板璐","aliases":["Scootaloo","飞板璐","醒目露露"],"file":"卡牌图片/伙伴卡/29 Scootaloo.png","back":"牌背图片/伙伴卡.png","size":[1442,2150],"updates":[],"groups":["companions"],"typeLabel":"普通伙伴","patched":false},{"id":"66409","category":"companions","title":"星光熠熠","aliases":["Starlight Glimmer","星光熠熠"],"file":"卡牌图片/伙伴卡/30 Starlight Glimmer.png","back":"牌背图片/伙伴卡.png","size":[1442,2150],"updates":[],"groups":["companions"],"typeLabel":"普通伙伴版","patched":false},{"id":"66410","category":"companions","title":"斯派克","aliases":["Spike","斯派克","穗龙"],"file":"卡牌图片/伙伴卡/31 Spike.png","back":"牌背图片/伙伴卡.png","size":[1442,2151],"updates":[["5",8]],"groups":["companions"],"typeLabel":"普通伙伴","patched":true,"clarification":"「金牌助手」让斯派克的「公主来信」没有次数限制，同时将暮光闪闪的速度变为 3。"},{"id":"66411","category":"companions","title":"暮光闪闪","aliases":["Twilight Sparkle","暮光闪闪","紫悦"],"file":"卡牌图片/伙伴卡/32 Twilight Sparkle.png","back":"牌背图片/伙伴卡.png","size":[1442,2151],"updates":[["5",3]],"groups":["companions"],"typeLabel":"普通伙伴","patched":true},{"id":"66412","category":"companions","title":"余晖烁烁","aliases":["Sunset Shimmer","余晖烁烁","余晖"],"file":"卡牌图片/伙伴卡/33 Sunset Shimmer.png","back":"牌背图片/伙伴卡.png","size":[1441,2151],"updates":[["5",7]],"groups":["companions"],"typeLabel":"普通伙伴","patched":true},{"id":"66413","category":"companions","title":"崔克茜","aliases":["Trixie","崔克茜","特丽克西"],"file":"卡牌图片/伙伴卡/34 Trixie.png","back":"牌背图片/伙伴卡.png","size":[1442,2151],"updates":[["5",12]],"groups":["companions"],"typeLabel":"普通伙伴","patched":true},{"id":"66000","category":"villains","title":"无序","aliases":["无序 Discord","无序"],"file":"反派卡图片/01 无序 Discord.png","back":"牌背图片/反派卡.jpg","size":[1442,2150],"updates":[["1",0]],"groups":["villains"],"typeLabel":"反派卡","patched":true,"modifier":{"before":"判定难度 +2","now":"「混沌之王」掷出 4 时，其他玩家的判定结果 −2，持续一回合。"}},{"id":"66001","category":"villains","title":"星光熠熠","aliases":["星光熠熠 Starlight Glimmer","星光熠熠"],"file":"反派卡图片/02 星光熠熠 Starlight Glimmer.png","back":"牌背图片/反派卡.jpg","size":[1441,2150],"updates":[],"groups":["villains"],"typeLabel":"反派版","patched":false},{"id":"66002","category":"villains","title":"梦魇之月","aliases":["梦魇之月 Nightmare Moon","梦魇之月"],"file":"反派卡图片/03 梦魇之月 Nightmare Moon.png","back":"牌背图片/反派卡.jpg","size":[1442,2150],"updates":[],"groups":["villains"],"typeLabel":"反派卡","patched":false},{"id":"66003","category":"villains","title":"黑晶王","aliases":["黑晶王 King Sombra","黑晶王"],"file":"反派卡图片/04 黑晶王 King Sombra.png","back":"牌背图片/反派卡.jpg","size":[1442,2151],"updates":[["7",3]],"groups":["villains"],"typeLabel":"反派卡","patched":true},{"id":"66004","category":"villains","title":"提雷克","aliases":["提雷克 Lord Tirek","提雷克"],"file":"反派卡图片/05 提雷克 Lord Tirek.png","back":"牌背图片/反派卡.jpg","size":[1441,2151],"updates":[["7",2]],"groups":["villains"],"typeLabel":"反派卡","patched":true},{"id":"66005","category":"villains","title":"邪茧女王","aliases":["邪茧女王 Queen Chrysalis","邪茧女王"],"file":"反派卡图片/06 邪茧女王 Queen Chrysalis.png","back":"牌背图片/反派卡.jpg","size":[1442,2151],"updates":[["7",0]],"groups":["villains"],"typeLabel":"反派卡","patched":true},{"id":"69900","category":"quests","title":"家族聚会","aliases":["家族聚会"],"file":"任务卡图片/普通任务/01 家族聚会.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"69901","category":"quests","title":"魔彩苹果","aliases":["魔彩苹果"],"file":"任务卡图片/普通任务/02 魔彩苹果.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"69902","category":"quests","title":"物有所值","aliases":["物有所值"],"file":"任务卡图片/普通任务/03 物有所值.png","back":"牌背图片/普通任务.jpg","size":[2161,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"69903","category":"quests","title":"毒玩笑","aliases":["毒玩笑"],"file":"任务卡图片/普通任务/04 毒玩笑.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"69904","category":"quests","title":"精灵飞蝇","aliases":["精灵飞蝇"],"file":"任务卡图片/普通任务/05 精灵飞蝇.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"69905","category":"quests","title":"化茧成蝠","aliases":["化茧成蝠"],"file":"任务卡图片/普通任务/06 化茧成蝠.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"69906","category":"quests","title":"新生入校","aliases":["新生入校"],"file":"任务卡图片/普通任务/07 新生入校.png","back":"牌背图片/普通任务.jpg","size":[2161,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"69907","category":"quests","title":"暖炉夜","aliases":["暖炉夜"],"file":"任务卡图片/普通任务/08 暖炉夜.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"69908","category":"quests","title":"送冬迎春","aliases":["送冬迎春"],"file":"任务卡图片/普通任务/09 送冬迎春.png","back":"牌背图片/普通任务.jpg","size":[2162,1453],"updates":[["1",0]],"groups":["quests"],"typeLabel":"普通任务","patched":true,"modifier":{"before":"判定难度 +1","now":"任务生效后，你的判定结果 −1。每次判定累计掷出的骰子点数，累计达到 12 后领取任务奖励。"}},{"id":"69909","category":"quests","title":"天角蜕变","aliases":["天角蜕变"],"file":"任务卡图片/普通任务/10 天角蜕变.png","back":"牌背图片/普通任务.jpg","size":[2162,1453],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"69910","category":"quests","title":"蹬球大赛","aliases":["蹬球大赛"],"file":"任务卡图片/普通任务/11 蹬球大赛.png","back":"牌背图片/普通任务.jpg","size":[2161,1453],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"69911","category":"quests","title":"共度难关","aliases":["共度难关"],"file":"任务卡图片/普通任务/12 共度难关.png","back":"牌背图片/普通任务.jpg","size":[2162,1453],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"69912","category":"quests","title":"点滴生活","aliases":["点滴生活"],"file":"任务卡图片/普通任务/13 点滴生活.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"69913","category":"quests","title":"目中无马","aliases":["目中无马"],"file":"任务卡图片/普通任务/14 目中无马.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"69914","category":"quests","title":"布里兹迁徙","aliases":["布里兹迁徙"],"file":"任务卡图片/普通任务/15 布里兹迁徙.png","back":"牌背图片/普通任务.jpg","size":[2161,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"69915","category":"quests","title":"危险表演","aliases":["危险表演"],"file":"任务卡图片/普通任务/16 危险表演.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"69916","category":"quests","title":"软糖派对","aliases":["软糖派对"],"file":"任务卡图片/普通任务/17 软糖派对.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"69917","category":"quests","title":"萍琪成灾","aliases":["萍琪成灾"],"file":"任务卡图片/普通任务/18 萍琪成灾.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"69918","category":"quests","title":"我为票狂","aliases":["我为票狂"],"file":"任务卡图片/普通任务/19 我为票狂.png","back":"牌背图片/普通任务.jpg","size":[2161,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"69919","category":"quests","title":"龙卷供水","aliases":["龙卷供水"],"file":"任务卡图片/普通任务/20 龙卷供水.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70000","category":"quests","title":"小马之声","aliases":["小马之声"],"file":"任务卡图片/普通任务/21 小马之声.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70001","category":"quests","title":"小马国大赛","aliases":["小马国大赛"],"file":"任务卡图片/普通任务/22 小马国大赛.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70002","category":"quests","title":"魔法研究","aliases":["魔法研究"],"file":"任务卡图片/普通任务/23 魔法研究.png","back":"牌背图片/普通任务.jpg","size":[2161,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70003","category":"quests","title":"恶作剧惊魂","aliases":["恶作剧惊魂"],"file":"任务卡图片/普通任务/24 恶作剧惊魂.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70004","category":"quests","title":"夏日节庆典","aliases":["夏日节庆典"],"file":"任务卡图片/普通任务/25 夏日节庆典.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70005","category":"quests","title":"节日盛装","aliases":["节日盛装"],"file":"任务卡图片/普通任务/26 节日盛装.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[["3",1]],"groups":["quests"],"typeLabel":"普通任务","patched":true},{"id":"70006","category":"quests","title":"马哈顿之旅","aliases":["马哈顿之旅"],"file":"任务卡图片/普通任务/27 马哈顿之旅.png","back":"牌背图片/普通任务.jpg","size":[2161,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70007","category":"quests","title":"铁威训练营","aliases":["铁威训练营"],"file":"任务卡图片/普通任务/28 铁威训练营.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70008","category":"quests","title":"萍琪保姆","aliases":["萍琪保姆"],"file":"任务卡图片/普通任务/29 萍琪保姆.png","back":"牌背图片/普通任务.jpg","size":[2162,1453],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70009","category":"quests","title":"动物救助","aliases":["动物救助"],"file":"任务卡图片/普通任务/30 动物救助.png","back":"牌背图片/普通任务.jpg","size":[2162,1453],"updates":[["3",2]],"groups":["quests"],"typeLabel":"普通任务","patched":true},{"id":"70010","category":"quests","title":"连心之声","aliases":["连心之声"],"file":"任务卡图片/普通任务/31 连心之声.png","back":"牌背图片/普通任务.jpg","size":[2161,1453],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70011","category":"quests","title":"兄弟之夜","aliases":["兄弟之夜"],"file":"任务卡图片/普通任务/32 兄弟之夜.png","back":"牌背图片/普通任务.jpg","size":[2162,1453],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70012","category":"quests","title":"宠物管家","aliases":["宠物管家"],"file":"任务卡图片/普通任务/33 宠物管家.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70013","category":"quests","title":"因材施教","aliases":["因材施教"],"file":"任务卡图片/普通任务/34 因材施教.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70014","category":"quests","title":"牛仔竞技之星","aliases":["牛仔竞技之星"],"file":"任务卡图片/普通任务/35 牛仔竞技之星.png","back":"牌背图片/普通任务.jpg","size":[2161,1454],"updates":[["3",0]],"groups":["quests"],"typeLabel":"普通任务","patched":true},{"id":"70015","category":"quests","title":"苹果鲁萨保卫战","aliases":["苹果鲁萨保卫战"],"file":"任务卡图片/普通任务/36 苹果鲁萨保卫战.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70016","category":"quests","title":"时装周","aliases":["时装周"],"file":"任务卡图片/普通任务/37 时装周.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70017","category":"quests","title":"木精狼入侵","aliases":["木精狼入侵"],"file":"任务卡图片/普通任务/38 木精狼入侵.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70018","category":"quests","title":"金马掌会员","aliases":["金马掌会员"],"file":"任务卡图片/普通任务/39 金马掌会员.png","back":"牌背图片/普通任务.jpg","size":[2161,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70019","category":"quests","title":"落叶长跑","aliases":["落叶长跑"],"file":"任务卡图片/普通任务/40 落叶长跑.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70100","category":"quests","title":"巨龙之密","aliases":["巨龙之密"],"file":"任务卡图片/普通任务/41 巨龙之密.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70101","category":"quests","title":"迷失在平等镇","aliases":["迷失在平等镇"],"file":"任务卡图片/普通任务/42 迷失在平等镇.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70102","category":"quests","title":"彩虹瀑布露营","aliases":["彩虹瀑布露营"],"file":"任务卡图片/普通任务/43 彩虹瀑布露营.png","back":"牌背图片/普通任务.jpg","size":[2161,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70103","category":"quests","title":"掠夺之种","aliases":["掠夺之种"],"file":"任务卡图片/普通任务/44 掠夺之种.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70104","category":"quests","title":"在林中城堡的背叛","aliases":["在林中城堡的背叛"],"file":"任务卡图片/普通任务/45 在林中城堡的背叛.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70105","category":"quests","title":"释放反派","aliases":["释放反派"],"file":"任务卡图片/普通任务/46 释放反派.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70106","category":"quests","title":"沼泽热","aliases":["沼泽热"],"file":"任务卡图片/普通任务/47 沼泽热.png","back":"牌背图片/普通任务.jpg","size":[2161,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70107","category":"quests","title":"探索档案馆","aliases":["探索档案馆"],"file":"任务卡图片/普通任务/48 探索档案馆.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70108","category":"quests","title":"魔法对决","aliases":["魔法对决"],"file":"任务卡图片/普通任务/49 魔法对决.png","back":"牌背图片/普通任务.jpg","size":[2162,1453],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70109","category":"quests","title":"瓶息怒火","aliases":["瓶息怒火"],"file":"任务卡图片/普通任务/50 瓶息怒火.png","back":"牌背图片/普通任务.jpg","size":[2162,1453],"updates":[["1",0]],"groups":["quests"],"typeLabel":"普通任务","patched":true,"modifier":{"before":"判定难度 +1","now":"团队心灵 −2，你的判定结果 −1。到达暮光城堡后解除。"}},{"id":"70110","category":"quests","title":"友校竞争","aliases":["友校竞争"],"file":"任务卡图片/普通任务/51 友校竞争.png","back":"牌背图片/普通任务.jpg","size":[2161,1453],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70111","category":"quests","title":"雪中送炭","aliases":["雪中送炭"],"file":"任务卡图片/普通任务/52 雪中送炭.png","back":"牌背图片/普通任务.jpg","size":[2162,1453],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70112","category":"quests","title":"明星合照","aliases":["明星合照"],"file":"任务卡图片/普通任务/53 明星合照.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70113","category":"quests","title":"苹果木车赛","aliases":["苹果木车赛"],"file":"任务卡图片/普通任务/54 苹果木车赛.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70114","category":"quests","title":"蛋糕谜案","aliases":["蛋糕谜案"],"file":"任务卡图片/普通任务/55 蛋糕谜案.png","back":"牌背图片/普通任务.jpg","size":[2161,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70115","category":"quests","title":"狮鹫秘宝","aliases":["狮鹫秘宝"],"file":"任务卡图片/普通任务/56 狮鹫秘宝.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[["3",3]],"groups":["quests"],"typeLabel":"普通任务","patched":true},{"id":"70116","category":"quests","title":"天气工厂参观","aliases":["天气工厂参观"],"file":"任务卡图片/普通任务/57 天气工厂参观.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70117","category":"quests","title":"阴差阳错","aliases":["阴差阳错"],"file":"任务卡图片/普通任务/58 阴差阳错.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70118","category":"quests","title":"水晶洗礼","aliases":["水晶洗礼"],"file":"任务卡图片/普通任务/59 水晶洗礼.png","back":"牌背图片/普通任务.jpg","size":[2161,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70119","category":"quests","title":"艾里斯峰之旅","aliases":["艾里斯峰之旅"],"file":"任务卡图片/普通任务/60 艾里斯峰之旅.png","back":"牌背图片/普通任务.jpg","size":[2162,1454],"updates":[],"groups":["quests"],"typeLabel":"普通任务","patched":false},{"id":"70200","category":"story","title":"打开宝盒","aliases":["打开宝盒"],"file":"任务卡图片/主线任务/01 打开宝盒.png","back":"牌背图片/主线任务.png","size":[2162,1454],"updates":[],"groups":["story"],"typeLabel":"主线任务","patched":false},{"id":"70201","category":"story","title":"光影对决","aliases":["光影对决"],"file":"任务卡图片/主线任务/02 光影对决.png","back":"牌背图片/主线任务.png","size":[2161,1454],"updates":[],"groups":["story"],"typeLabel":"主线任务","patched":false},{"id":"70202","category":"story","title":"帝国夺权","aliases":["帝国夺权"],"file":"任务卡图片/主线任务/03 帝国夺权.png","back":"牌背图片/主线任务.png","size":[2162,1454],"updates":[["7",4]],"groups":["story"],"typeLabel":"主线任务","patched":true},{"id":"70203","category":"story","title":"皇城婚礼","aliases":["皇城婚礼"],"file":"任务卡图片/主线任务/04 皇城婚礼.png","back":"牌背图片/主线任务.png","size":[2161,1454],"updates":[["7",1]],"groups":["story"],"typeLabel":"主线任务","patched":true},{"id":"70204","category":"story","title":"梦魇之夜","aliases":["梦魇之夜"],"file":"任务卡图片/主线任务/05 梦魇之夜.png","back":"牌背图片/主线任务.png","size":[2162,1453],"updates":[],"groups":["story"],"typeLabel":"主线任务","patched":false},{"id":"70205","category":"story","title":"找回个性","aliases":["找回个性"],"file":"任务卡图片/主线任务/06 找回个性.png","back":"牌背图片/主线任务.png","size":[2161,1453],"updates":[["7",6]],"groups":["story"],"typeLabel":"主线任务","patched":true},{"id":"70206","category":"story","title":"谐律再临","aliases":["谐律再临"],"file":"任务卡图片/主线任务/07 谐律再临.png","back":"牌背图片/主线任务.png","size":[2162,1454],"updates":[["7",5]],"groups":["story"],"typeLabel":"主线任务","patched":true},{"id":"66300","category":"gear","title":"耳机","aliases":["耳机"],"file":"卡牌图片/道具卡/01 耳机.png","back":"牌背图片/道具卡.png","size":[1454,2162],"updates":[["4",2]],"groups":["gear"],"typeLabel":"道具卡","patched":true},{"id":"66301","category":"gear","title":"法杖","aliases":["法杖"],"file":"卡牌图片/道具卡/02 法杖.png","back":"牌背图片/道具卡.png","size":[1454,2162],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66302","category":"gear","title":"天角兽护身符","aliases":["天角兽护身符"],"file":"卡牌图片/道具卡/03 天角兽护身符.png","back":"牌背图片/道具卡.png","size":[1453,2162],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66303","category":"gear","title":"滑板","aliases":["滑板"],"file":"卡牌图片/道具卡/04 滑板.png","back":"牌背图片/道具卡.png","size":[1454,2162],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66304","category":"gear","title":"魔法书","aliases":["魔法书"],"file":"卡牌图片/道具卡/05 魔法书.png","back":"牌背图片/道具卡.png","size":[1454,2162],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66305","category":"gear","title":"故事书","aliases":["故事书"],"file":"卡牌图片/道具卡/06 故事书.png","back":"牌背图片/道具卡.png","size":[1454,2162],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66306","category":"gear","title":"蝴蝶结","aliases":["蝴蝶结"],"file":"卡牌图片/道具卡/07 蝴蝶结.png","back":"牌背图片/道具卡.png","size":[1454,2162],"updates":[["4",3]],"groups":["gear"],"typeLabel":"道具卡","patched":true},{"id":"66307","category":"gear","title":"花束","aliases":["花束"],"file":"卡牌图片/道具卡/08 花束.png","back":"牌背图片/道具卡.png","size":[1453,2162],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66308","category":"gear","title":"话筒","aliases":["话筒"],"file":"卡牌图片/道具卡/09 话筒.png","back":"牌背图片/道具卡.png","size":[1454,2162],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66309","category":"gear","title":"派对大炮","aliases":["派对大炮"],"file":"卡牌图片/道具卡/10 派对大炮.png","back":"牌背图片/道具卡.png","size":[1454,2162],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66310","category":"gear","title":"机器","aliases":["机器"],"file":"卡牌图片/道具卡/11 机器.png","back":"牌背图片/道具卡.png","size":[1454,2161],"updates":[["4",0]],"groups":["gear"],"typeLabel":"道具卡","patched":true},{"id":"66311","category":"gear","title":"奖杯","aliases":["奖杯"],"file":"卡牌图片/道具卡/12 奖杯.png","back":"牌背图片/道具卡.png","size":[1454,2161],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66312","category":"gear","title":"雷雨云","aliases":["雷雨云"],"file":"卡牌图片/道具卡/13 雷雨云.png","back":"牌背图片/道具卡.png","size":[1453,2161],"updates":[["1",0]],"groups":["gear"],"typeLabel":"道具卡","patched":true,"modifier":{"before":"判定难度 +2","now":"标记一格范围内的对手判定结果 −2，直至范围内有对手掷出 1 或 6。"}},{"id":"66313","category":"gear","title":"面具","aliases":["面具"],"file":"卡牌图片/道具卡/14 面具.png","back":"牌背图片/道具卡.png","size":[1454,2161],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66314","category":"gear","title":"苹果派","aliases":["苹果派"],"file":"卡牌图片/道具卡/15 苹果派.png","back":"牌背图片/道具卡.png","size":[1454,2161],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66315","category":"gear","title":"宝石","aliases":["宝石"],"file":"卡牌图片/道具卡/16 宝石.png","back":"牌背图片/道具卡.png","size":[1454,2162],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66316","category":"gear","title":"信物","aliases":["信物"],"file":"卡牌图片/道具卡/17 信物.png","back":"牌背图片/道具卡.png","size":[1454,2162],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66317","category":"gear","title":"无锁不开钥匙","aliases":["无锁不开钥匙"],"file":"卡牌图片/道具卡/18 无锁不开钥匙.png","back":"牌背图片/道具卡.png","size":[1453,2162],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66318","category":"gear","title":"宠物","aliases":["宠物"],"file":"卡牌图片/道具卡/19 宠物.png","back":"牌背图片/道具卡.png","size":[1454,2162],"updates":[["4",1]],"groups":["gear"],"typeLabel":"道具卡","patched":true},{"id":"66319","category":"gear","title":"蛋糕","aliases":["蛋糕"],"file":"卡牌图片/道具卡/20 蛋糕.png","back":"牌背图片/道具卡.png","size":[1454,2162],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66500","category":"gear","title":"苹果","aliases":["苹果"],"file":"卡牌图片/道具卡/21 苹果.png","back":"牌背图片/道具卡.png","size":[1454,2162],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66501","category":"gear","title":"黑色玄石王座碎片","aliases":["黑色玄石王座碎片"],"file":"卡牌图片/道具卡/22 黑色玄石王座碎片.png","back":"牌背图片/道具卡.png","size":[1454,2162],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66502","category":"gear","title":"望远镜","aliases":["望远镜"],"file":"卡牌图片/道具卡/23 望远镜.png","back":"牌背图片/道具卡.png","size":[1453,2162],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66503","category":"gear","title":"药剂","aliases":["药剂"],"file":"卡牌图片/道具卡/24 药剂.png","back":"牌背图片/道具卡.png","size":[1454,2162],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66504","category":"gear","title":"提琴","aliases":["提琴"],"file":"卡牌图片/道具卡/25 提琴.png","back":"牌背图片/道具卡.png","size":[1454,2161],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66505","category":"gear","title":"马蹄铁","aliases":["马蹄铁"],"file":"卡牌图片/道具卡/26 马蹄铁.png","back":"牌背图片/道具卡.png","size":[1454,2161],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66506","category":"gear","title":"眼镜","aliases":["眼镜"],"file":"卡牌图片/道具卡/27 眼镜.png","back":"牌背图片/道具卡.png","size":[1453,2161],"updates":[["1",0]],"groups":["gear"],"typeLabel":"道具卡","patched":true,"modifier":{"before":"判定难度 −1","now":"装备后团队魅力 +1。装备后的团队魅力至少为 5 时，你的所有判定结果 +1。"}},{"id":"66507","category":"gear","title":"衣服","aliases":["衣服"],"file":"卡牌图片/道具卡/28 衣服.png","back":"牌背图片/道具卡.png","size":[1454,2161],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66508","category":"gear","title":"纸杯蛋糕","aliases":["纸杯蛋糕"],"file":"卡牌图片/道具卡/29 纸杯蛋糕.png","back":"牌背图片/道具卡.png","size":[1454,2162],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66509","category":"gear","title":"纸笔","aliases":["纸笔"],"file":"卡牌图片/道具卡/30 纸笔.png","back":"牌背图片/道具卡.png","size":[1454,2162],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66510","category":"gear","title":"拖车","aliases":["拖车"],"file":"卡牌图片/道具卡/31 拖车.png","back":"牌背图片/道具卡.png","size":[1453,2162],"updates":[],"groups":["gear"],"typeLabel":"道具卡","patched":false},{"id":"66700","category":"treasure","title":"索瑞斯","aliases":["Thorax","索瑞斯","索拉克斯"],"file":"卡牌图片/宝藏卡/01 Thorax.png","back":"牌背图片/宝藏卡.jpg","size":[1454,2162],"updates":[],"groups":["treasure","companions"],"typeLabel":"宝藏伙伴","patched":false},{"id":"66701","category":"treasure","title":"碟机与音响系统","aliases":["碟机与音响系统"],"file":"卡牌图片/宝藏卡/02 碟机与音响系统.png","back":"牌背图片/宝藏卡.jpg","size":[1454,2162],"updates":[],"groups":["treasure","gear"],"typeLabel":"宝藏道具","patched":false},{"id":"66702","category":"treasure","title":"教委会圣徽","aliases":["教委会圣徽"],"file":"卡牌图片/宝藏卡/03 教委会圣徽.png","back":"牌背图片/宝藏卡.jpg","size":[1453,2162],"updates":[],"groups":["treasure","gear"],"typeLabel":"宝藏道具","patched":false},{"id":"66703","category":"treasure","title":"苹果榨汁机6000型","aliases":["苹果榨汁机6000型"],"file":"卡牌图片/宝藏卡/04 苹果榨汁机6000型.png","back":"牌背图片/宝藏卡.jpg","size":[1454,2162],"updates":[],"groups":["treasure","gear"],"typeLabel":"宝藏道具","patched":false},{"id":"66704","category":"treasure","title":"谐律之源","aliases":["谐律之源"],"file":"卡牌图片/宝藏卡/05 谐律之源.png","back":"牌背图片/宝藏卡.jpg","size":[1454,2161],"updates":[["6",3]],"groups":["treasure","gear"],"typeLabel":"宝藏道具","patched":true},{"id":"66705","category":"treasure","title":"心想事成之书","aliases":["心想事成之书"],"file":"卡牌图片/宝藏卡/06 心想事成之书.png","back":"牌背图片/宝藏卡.jpg","size":[1454,2161],"updates":[["6",4]],"groups":["treasure","gear"],"typeLabel":"宝藏道具","patched":true},{"id":"66706","category":"treasure","title":"暮光权杖","aliases":["暮光权杖"],"file":"卡牌图片/宝藏卡/07 暮光权杖.png","back":"牌背图片/宝藏卡.jpg","size":[1453,2161],"updates":[],"groups":["treasure","gear"],"typeLabel":"宝藏道具","patched":false},{"id":"66707","category":"treasure","title":"秋烨","aliases":["Autumn Blaze","秋烨"],"file":"卡牌图片/宝藏卡/08 Autumn Blaze.png","back":"牌背图片/宝藏卡.jpg","size":[1454,2161],"updates":[],"groups":["treasure","companions"],"typeLabel":"宝藏伙伴","patched":false},{"id":"66708","category":"treasure","title":"风雪之心","aliases":["Flurry Heart","风雪之心","风雪心"],"file":"卡牌图片/宝藏卡/09 Flurry Heart.png","back":"牌背图片/宝藏卡.jpg","size":[1454,2162],"updates":[],"groups":["treasure","companions"],"typeLabel":"宝藏伙伴","patched":false},{"id":"66709","category":"treasure","title":"石蹄","aliases":["Rockhoof","石蹄"],"file":"卡牌图片/宝藏卡/10 Rockhoof.png","back":"牌背图片/宝藏卡.jpg","size":[1454,2162],"updates":[["6",7]],"groups":["treasure","companions"],"typeLabel":"宝藏伙伴","patched":true,"clarification":"原牌的旧技能注明石蹄占栏但不视为伙伴。热更新更换了这项技能，未明确该属性是否保留。若石蹄是你唯一的伙伴牌，请先和同桌确认是否触发新技能。"},{"id":"66710","category":"treasure","title":"冥影","aliases":["Stygian","冥影"],"file":"卡牌图片/宝藏卡/11 Stygian.png","back":"牌背图片/宝藏卡.jpg","size":[1453,2162],"updates":[["6",6]],"groups":["treasure","companions","villains"],"typeLabel":"宝藏伙伴 · 可转为反派","patched":true},{"id":"66711","category":"treasure","title":"星璇","aliases":["Star Swirl","星璇"],"file":"卡牌图片/宝藏卡/12 Star Swirl.png","back":"牌背图片/宝藏卡.jpg","size":[1454,2162],"updates":[["6",5]],"groups":["treasure","companions"],"typeLabel":"宝藏伙伴","patched":true},{"id":"69400","category":"treasure","title":"神秘救星","aliases":["神秘救星"],"file":"卡牌图片/宝藏卡/13 神秘救星.png","back":"牌背图片/宝藏卡-另一原图.jpg","size":[2161,1453],"updates":[["6",1]],"groups":["treasure","quests"],"typeLabel":"宝藏任务","patched":true},{"id":"69401","category":"treasure","title":"宿命魔咒","aliases":["宿命魔咒"],"file":"卡牌图片/宝藏卡/14 宿命魔咒.png","back":"牌背图片/宝藏卡-另一原图.jpg","size":[2161,1453],"updates":[["6",2]],"groups":["treasure","quests"],"typeLabel":"宝藏任务","patched":true},{"id":"69402","category":"treasure","title":"欲擒故纵","aliases":["欲擒故纵"],"file":"卡牌图片/宝藏卡/15 欲擒故纵.png","back":"牌背图片/宝藏卡-另一原图.jpg","size":[2161,1453],"updates":[["6",0]],"groups":["treasure","quests"],"typeLabel":"宝藏任务","patched":true},{"id":"69403","category":"treasure","title":"照顾天角宝宝","aliases":["照顾天角宝宝"],"file":"卡牌图片/宝藏卡/16 照顾天角宝宝.png","back":"牌背图片/宝藏卡-另一原图.jpg","size":[2161,1453],"updates":[],"groups":["treasure","quests"],"typeLabel":"宝藏任务","patched":false},{"id":"69404","category":"treasure","title":"友谊大使","aliases":["友谊大使"],"file":"卡牌图片/宝藏卡/17 友谊大使.png","back":"牌背图片/宝藏卡-另一原图.jpg","size":[2161,1453],"updates":[],"groups":["treasure","quests"],"typeLabel":"宝藏任务","patched":false},{"id":"69405","category":"treasure","title":"欲罢不能","aliases":["欲罢不能"],"file":"卡牌图片/宝藏卡/18 欲罢不能.png","back":"牌背图片/宝藏卡-另一原图.jpg","size":[2161,1453],"updates":[],"groups":["treasure","quests"],"typeLabel":"宝藏任务","patched":false}],"sections":[{"id":"1","title":"规则与地图","paragraphs":["卡上所有对判定难度的加值都是对判定结果的减值，反之亦然。影响的卡有：眼镜、雷雨云、送冬迎春、瓶息怒火、和煦光流、无序。","行动点和社交点每回合结束时清空。","现在任务栏为空时才能刷新任务，花费1社交点刷新任务时，改为刷新所有展示中的任务。","伙伴在获得后，技能与羁绊改为立刻生效，面板数值仍然在下回合开始前生效。","更改力量、速度和社交的装备在装备/卸下后会给予/移除你等量负重、行动点、社交点（此法会导致你的行动点或社交点降到负数）；增加力量、速度和社交的消耗品在使用后会给予你等量负重、行动点、社交点。","刷新集市栏的所有物品所需的社交点下调到1。一回合只能使用社交刷新1次集市。","偷窃所需社交点调整至2，一回合只能偷窃一次。偷窃集市难度下调至7。心灵1偷窃失败后不再惩罚1回合，偷窃打工点获得的金币数上调至3；心灵0偷窃惩罚下调至1回合；心灵-1偷窃惩罚下调至2回合。","开局初始金币数上调至5，并在开局时获得2声望。","跳过回合的效果是：那名玩家被迫在那个回合中空过，但是回合前和回合后的效果依旧结算。","“词牌占用伙伴栏但不视为伙伴。”指的是：当该伙伴在伙伴栏中，不视为拥有其的玩家的伙伴，且该“非伙伴”属性不会被失效。","拆除牦牦斯坦和水晶帝国之间的铁路。boss可以免费使用铁路。"]},{"id":"2","title":"角色卡","paragraphs":["“大布莱恩”魅力上调到4。\n技能变形魔法改为：每回合开始前，选择一项属性，使你的该项属性到你下一回合开始前+1。","“丹青”心灵下调到2。\n（被）种族歧视技能改为：开局失去2声望和3金币。","“浊星”技能魔法把戏改为：将一个道具的分类改变为任意分类（一局两次）。","“机遇骰子”技能改为：使你的下次判定结果+2（一局2次，一次判定前只能使用1次）。"]},{"id":"3","title":"任务卡","paragraphs":["“牛仔竞技之星”任务描述改为：在不携带伙伴的情况下，到巴尔的马花费全部社交点（满），进行所有种类判定，难度≥7。若成功三项及以上，视为成功，否则失败。","“节日盛装”任务描述改为：到时装店花费2社交点成功进行一次≥7的魅力判定。\n任务奖励改为：从道具牌堆拿一张牌扣放视为“时装”。（“时装”被出售后出售者获得2声望或4金币。）","“动物救助”任务奖励改为：结果每超过6一点，获得1声望，最多获得3声望。","“狮鹫秘宝”任务奖励改为：你在狮鹫岩调查难度始终-5。"]},{"id":"4","title":"道具卡","paragraphs":["“机器”能力改为：负重+2，如果你没有伙伴，则你手牌中的装备也生效。","“宠物”能力改为：如果你有伙伴栏被占用且没有伙伴，则装备后全部团队属性+1。","“耳机”能力改为：若你任务栏是空的，你的全部团队属性+1。","“蝴蝶结”能力改为：装备后，被偷窃时，你的骰子点数获得等于你的团队心灵值的加值。（被有反派的玩家偷窃时不生效）"]},{"id":"5","title":"普通伙伴卡","paragraphs":["“塞拉斯蒂娅公主”特招改为：你的折合声望为全场最低。","“露娜公主”全属性下调到4","“和煦光流”速度上调至3","“暮光闪闪”友谊公主技能改为：若你有其他伙伴，完成任何任务后多获得1声望。","“瑞瑞”社交下调到3，力量上调到3\n完美设计技能改为：你可在时装店花费2社交点进行一次魅力判定，≥10则从道具牌堆拿一张牌扣放视为“时装”。“时装”被出售后出售者获得2声望或4金币","“萍琪派”特殊招募条件改为：在你有两个伙伴时，花费一个派对大炮。","“小蝶”羁绊序蝶组改为：若你拥有无序，则无序不再视为反派且失去技能，谐律再临立刻失效。你获得6声望。","“余晖烁烁”心灵下调到0。","“斯派克”公主来信技能改为：每回合一次，你可以花费1社交点在任意位置接受一个任务。\n羁绊改为：若你拥有暮光闪闪，则使自己技能没有次数限制，暮光速度变为3。","“天马无畏”羁绊改为：闯祸赔偿：若你没有伙伴，则你满足任务描述后不算任务完成，须额外弃置1金币才算任务完成。","“提亚拉&席尔瓦”心灵下调至0；\n特殊招募条件改为：你的团队心灵＜2；\n横行霸道技能改为：当你成功偷窃对手后，使其下次判定结果-1。","“可可帕梅”慷慨相助技能改为：花费1金币，将下次判定改为魅力或心灵判定，如果下次判定有判定难度且成功，你获得1金币。\n分店开业羁绊改为：出售时装时多获得1声望或2金币。","“崔克茜”心灵下调至0；\n羁绊同流合污改为：若你拥有余晖，则余晖的技能额外获得1声望，且你偷窃没有次数限制。","“起司三明治”不再提供速度。","“糖糖”特务学技能改为：你在皇城调查难度-1。若你处于一个已调查过的地块，你可花费3金币将其重置。","“天琴”人类学技能改为：你在招募伙伴时，社交判定结果+4。","“Dj-pon 3”维新派音乐改为：在除车站外任意建筑，花费2社交点成功进行一次≥8的魅力判定，可获得4金币。"]},{"id":"6","title":"宝藏卡","paragraphs":["“欲擒故纵”奖励改为：每个回合内，你每失去2金币，获得1声望。","“神秘救星”奖励下调到12声望。","“宿命魔咒”任务描述改为：你的伙伴栏+2，拥有6个伙伴的情况下折合声望≥28","“谐律之源”能力改为：对一格范围内有反派伙伴的对手使用，立即击败反派，你获得7声望。","“心想事成之书\"能力改为：装备后团队心灵-2。本局你可额外偷窃对手伙伴卡1次，且每回合第一次偷窃只花费1社交点。","“星璇”不再提供速度。\n游学者技能改为：你调查成功后，可选择不翻开且不获得宝藏卡，而是获得4声望或者8金币。","“冥影”心灵改为-1。\n暗影魔驹技能改为：当场上存在折合声望＞10的玩家，且你的折合声望为全场最低，并成功进行过一次偷窃时，解锁二技能和第二套面板，冥影变为反派并触发其主线任务。","“石蹄”速度上调至6。\n技能改为：小马国故事传承者：若你没有伙伴，则你可以接受不因完成而进入弃牌堆的任务。\n羁绊改为：偶像力量：若你拥有苹果杰克，则苹果杰克不视为伙伴，且你可将移动点转换为社交点。"]},{"id":"7","title":"反派卡与主线卡","paragraphs":["“邪茧女王”技能幻形渗透改为：伙伴栏+3，招募邪茧时，遣散其他玩家的非宝藏伙伴并返还其2倍于被遣散伙伴数量的声望，之后秘密标记6张伙伴卡为幻形灵，当有玩家招募幻形灵时，返还其招募花费，你获得这个伙伴或2声望。当幻形灵被招募或进入伙伴栏时，其不再会是幻形灵，你可立即标记另一张伙伴卡。","“皇城婚礼”任务描述改为：在你的团队达成羁绊（这些羁绊至少需要两张伙伴卡）的情况下和邪茧同格时，邪茧被击败。\n任务奖励改为：所有正派玩家获得3声望，击败邪茧的玩家再抽一张伙伴，选择获得该伙伴还是4声望。","“提雷克” 力量、速度、社交、魔法、魅力上调到4。力量汲取技能改为：你每有6声望，你的全部团队数值+2（心灵除外），对手的全部团队数值-1（心灵除外，不会小于2）","“黑晶王”我的帝国技能改为：每当其他玩家购买道具时或使用铁路时，将支付的金币交给你。每回合你最多以此获得6金币。\n风暴封锁技能改为：每回合一次，你可花费3金币，让一个格子对其它玩家不可及一回合，其上玩家立刻获得1行动点并须离开此格。","“帝国夺权”触发时，立刻将道具弃牌堆洗回。","“谐律再临”任务描述改为：若谐律之源不在场，则找出谐律之源，由无序秘密选定一个建筑格将其藏进其中，当有玩家到达此格时获得谐律之源。当玩家大于4个时，无序可将谐律之源藏在任意非无尽之森格。需用谐律之源击败无序。","“找回个性”任务描述改为：其他有伙伴的玩家，到平等镇通过四个任意不同属性判定一次，≥6为成功，你的伙伴解禁，判定一次消耗1社交点，失败则遭到关押，跳过回合。当所有有伙伴的玩家都解禁后，星光被击败。"]},{"id":"8","title":"畸变","paragraphs":["每局开始前，可以从下列规则中选择任意项，作为本局的额外规则：","1、大力出奇迹：从开局前开始，当你的团队力量首次超过2/4/6时，抽取1/2/3张道具。若同时满足多级力量要求，则获得多级力量要求所对应的奖励。","2、魔法对决：魔法对决出现时，立刻进入当前回合玩家任务栏。该任务离开任务栏时，立刻进入下家任务栏。 若因玩家任务栏满而无法进入，则暂时移出游戏，直到那名玩家任务栏出现空位。","3、特快专列：在任意火车站花费1金币和1行动点可以抵达任意火车站。靠低保坐车仍然只能抵达下一站。","4、Under Our Spell：所有除了“雷雨云”和“纸笔”的道具都可以向两格范围内的对手扔出，使其跳过下个回合，然后进入弃牌堆。一名角色在“跳过回合”期间不能被对手的道具“跳过回合”。雷雨云、纸笔在进入弃牌堆后，如果道具牌堆比三个金币薄（约21张），将其洗回道具牌堆。雷雨云和纸笔的买入价和卖出价下调至0。","5、孩之宝大裁员：从每个卡堆中随机不公开地移除2/6的卡（取整）。","6、多周目：当声望达到20时，不直接获胜，而是清空声望（不补偿超出20的声望），再次达到20声望时获胜。此畸变下，移除羁绊“主角团”，“宿命魔咒”的任务奖励改为20声望，“潜力无穷”技能不能获得自己伙伴的技能。","7、马不停蹄：开局前，投两个骰子，本局游戏永久增加其点数和数量的公共任务栏。","8、忆苦思甜：所有玩家第一个回合开始时扣除2金币、2声望。对局中不能刷新任务。一回合只能招一个伙伴。刷新集市所需社交点上调至2，但一回合可多次刷新。你每移动到一个小马谷非建筑格子时，立刻失去1点移动点。天马维加斯只能用声望换金币、高档场所只能用金币换声望。偷窃失败后立刻关进地狱。移除丹青。"]}],"sourceText":"热更新:  \n1、规则与地图\n卡上所有对判定难度的加值都是对判定结果的减值，反之亦然。影响的卡有：眼镜、雷雨云、送冬迎春、瓶息怒火、和煦光流、无序。\n\n行动点和社交点每回合结束时清空。\n\n现在任务栏为空时才能刷新任务，花费1社交点刷新任务时，改为刷新所有展示中的任务。\n\n伙伴在获得后，技能与羁绊改为立刻生效，面板数值仍然在下回合开始前生效。\n\n更改力量、速度和社交的装备在装备/卸下后会给予/移除你等量负重、行动点、社交点（此法会导致你的行动点或社交点降到负数）；增加力量、速度和社交的消耗品在使用后会给予你等量负重、行动点、社交点。\n\n刷新集市栏的所有物品所需的社交点下调到1。一回合只能使用社交刷新1次集市。\n\n偷窃所需社交点调整至2，一回合只能偷窃一次。偷窃集市难度下调至7。心灵1偷窃失败后不再惩罚1回合，偷窃打工点获得的金币数上调至3；心灵0偷窃惩罚下调至1回合；心灵-1偷窃惩罚下调至2回合。\n\n开局初始金币数上调至5，并在开局时获得2声望。\n\n跳过回合的效果是：那名玩家被迫在那个回合中空过，但是回合前和回合后的效果依旧结算。\n\n“词牌占用伙伴栏但不视为伙伴。”指的是：当该伙伴在伙伴栏中，不视为拥有其的玩家的伙伴，且该“非伙伴”属性不会被失效。\n\n拆除牦牦斯坦和水晶帝国之间的铁路。boss可以免费使用铁路。\n\n2、角色卡：\n“大布莱恩”魅力上调到4。\n技能变形魔法改为：每回合开始前，选择一项属性，使你的该项属性到你下一回合开始前+1。\n\n“丹青”心灵下调到2。\n（被）种族歧视技能改为：开局失去2声望和3金币。\n\n“浊星”技能魔法把戏改为：将一个道具的分类改变为任意分类（一局两次）。\n\n“机遇骰子”技能改为：使你的下次判定结果+2（一局2次，一次判定前只能使用1次）。\n\n3、任务卡\n“牛仔竞技之星”任务描述改为：在不携带伙伴的情况下，到巴尔的马花费全部社交点（满），进行所有种类判定，难度≥7。若成功三项及以上，视为成功，否则失败。\n\n“节日盛装”任务描述改为：到时装店花费2社交点成功进行一次≥7的魅力判定。\n任务奖励改为：从道具牌堆拿一张牌扣放视为“时装”。（“时装”被出售后出售者获得2声望或4金币。）\n\n“动物救助”任务奖励改为：结果每超过6一点，获得1声望，最多获得3声望。\n\n“狮鹫秘宝”任务奖励改为：你在狮鹫岩调查难度始终-5。\n\n4、道具卡\n“机器”能力改为：负重+2，如果你没有伙伴，则你手牌中的装备也生效。\n\n“宠物”能力改为：如果你有伙伴栏被占用且没有伙伴，则装备后全部团队属性+1。\n\n“耳机”能力改为：若你任务栏是空的，你的全部团队属性+1。\n\n“蝴蝶结”能力改为：装备后，被偷窃时，你的骰子点数获得等于你的团队心灵值的加值。（被有反派的玩家偷窃时不生效）\n\n5、普通伙伴卡\n“塞拉斯蒂娅公主”特招改为：你的折合声望为全场最低。\n\n“露娜公主”全属性下调到4\n\n“和煦光流”速度上调至3\n\n“暮光闪闪”友谊公主技能改为：若你有其他伙伴，完成任何任务后多获得1声望。\n\n“瑞瑞”社交下调到3，力量上调到3\n完美设计技能改为：你可在时装店花费2社交点进行一次魅力判定，≥10则从道具牌堆拿一张牌扣放视为“时装”。“时装”被出售后出售者获得2声望或4金币\n\n“萍琪派”特殊招募条件改为：在你有两个伙伴时，花费一个派对大炮。\n\n“小蝶”羁绊序蝶组改为：若你拥有无序，则无序不再视为反派且失去技能，谐律再临立刻失效。你获得6声望。\n\n“余晖烁烁”心灵下调到0。\n\n“斯派克”公主来信技能改为：每回合一次，你可以花费1社交点在任意位置接受一个任务。\n羁绊改为：若你拥有暮光闪闪，则使自己技能没有次数限制，暮光速度变为3。\n\n“天马无畏”羁绊改为：闯祸赔偿：若你没有伙伴，则你满足任务描述后不算任务完成，须额外弃置1金币才算任务完成。\n\n“提亚拉&席尔瓦”心灵下调至0；\n特殊招募条件改为：你的团队心灵＜2；\n横行霸道技能改为：当你成功偷窃对手后，使其下次判定结果-1。\n\n“可可帕梅”慷慨相助技能改为：花费1金币，将下次判定改为魅力或心灵判定，如果下次判定有判定难度且成功，你获得1金币。\n分店开业羁绊改为：出售时装时多获得1声望或2金币。\n\n“崔克茜”心灵下调至0；\n羁绊同流合污改为：若你拥有余晖，则余晖的技能额外获得1声望，且你偷窃没有次数限制。\n\n“起司三明治”不再提供速度。\n\n“糖糖”特务学技能改为：你在皇城调查难度-1。若你处于一个已调查过的地块，你可花费3金币将其重置。\n\n“天琴”人类学技能改为：你在招募伙伴时，社交判定结果+4。\n\n“Dj-pon 3”维新派音乐改为：在除车站外任意建筑，花费2社交点成功进行一次≥8的魅力判定，可获得4金币。\n\n6、宝藏卡\n“欲擒故纵”奖励改为：每个回合内，你每失去2金币，获得1声望。\n\n“神秘救星”奖励下调到12声望。\n\n“宿命魔咒”任务描述改为：你的伙伴栏+2，拥有6个伙伴的情况下折合声望≥28\n\n“谐律之源”能力改为：对一格范围内有反派伙伴的对手使用，立即击败反派，你获得7声望。\n\n“心想事成之书\"能力改为：装备后团队心灵-2。本局你可额外偷窃对手伙伴卡1次，且每回合第一次偷窃只花费1社交点。\n\n“星璇”不再提供速度。\n游学者技能改为：你调查成功后，可选择不翻开且不获得宝藏卡，而是获得4声望或者8金币。\n\n“冥影”心灵改为-1。\n暗影魔驹技能改为：当场上存在折合声望＞10的玩家，且你的折合声望为全场最低，并成功进行过一次偷窃时，解锁二技能和第二套面板，冥影变为反派并触发其主线任务。\n\n“石蹄”速度上调至6。\n技能改为：小马国故事传承者：若你没有伙伴，则你可以接受不因完成而进入弃牌堆的任务。\n羁绊改为：偶像力量：若你拥有苹果杰克，则苹果杰克不视为伙伴，且你可将移动点转换为社交点。\n\n7、反派卡与主线卡\n“邪茧女王”技能幻形渗透改为：伙伴栏+3，招募邪茧时，遣散其他玩家的非宝藏伙伴并返还其2倍于被遣散伙伴数量的声望，之后秘密标记6张伙伴卡为幻形灵，当有玩家招募幻形灵时，返还其招募花费，你获得这个伙伴或2声望。当幻形灵被招募或进入伙伴栏时，其不再会是幻形灵，你可立即标记另一张伙伴卡。\n\n“皇城婚礼”任务描述改为：在你的团队达成羁绊（这些羁绊至少需要两张伙伴卡）的情况下和邪茧同格时，邪茧被击败。\n任务奖励改为：所有正派玩家获得3声望，击败邪茧的玩家再抽一张伙伴，选择获得该伙伴还是4声望。\n\n“提雷克” 力量、速度、社交、魔法、魅力上调到4。力量汲取技能改为：你每有6声望，你的全部团队数值+2（心灵除外），对手的全部团队数值-1（心灵除外，不会小于2）\n\n“黑晶王”我的帝国技能改为：每当其他玩家购买道具时或使用铁路时，将支付的金币交给你。每回合你最多以此获得6金币。\n风暴封锁技能改为：每回合一次，你可花费3金币，让一个格子对其它玩家不可及一回合，其上玩家立刻获得1行动点并须离开此格。\n\n“帝国夺权”触发时，立刻将道具弃牌堆洗回。\n\n“谐律再临”任务描述改为：若谐律之源不在场，则找出谐律之源，由无序秘密选定一个建筑格将其藏进其中，当有玩家到达此格时获得谐律之源。当玩家大于4个时，无序可将谐律之源藏在任意非无尽之森格。需用谐律之源击败无序。\n\n“找回个性”任务描述改为：其他有伙伴的玩家，到平等镇通过四个任意不同属性判定一次，≥6为成功，你的伙伴解禁，判定一次消耗1社交点，失败则遭到关押，跳过回合。当所有有伙伴的玩家都解禁后，星光被击败。\n\n8、畸变\n每局开始前，可以从下列规则中选择任意项，作为本局的额外规则：\n\n1、大力出奇迹：从开局前开始，当你的团队力量首次超过2/4/6时，抽取1/2/3张道具。若同时满足多级力量要求，则获得多级力量要求所对应的奖励。\n\n2、魔法对决：魔法对决出现时，立刻进入当前回合玩家任务栏。该任务离开任务栏时，立刻进入下家任务栏。 若因玩家任务栏满而无法进入，则暂时移出游戏，直到那名玩家任务栏出现空位。\n\n3、特快专列：在任意火车站花费1金币和1行动点可以抵达任意火车站。靠低保坐车仍然只能抵达下一站。\n\n4、Under Our Spell：所有除了“雷雨云”和“纸笔”的道具都可以向两格范围内的对手扔出，使其跳过下个回合，然后进入弃牌堆。一名角色在“跳过回合”期间不能被对手的道具“跳过回合”。雷雨云、纸笔在进入弃牌堆后，如果道具牌堆比三个金币薄（约21张），将其洗回道具牌堆。雷雨云和纸笔的买入价和卖出价下调至0。\n\n5、孩之宝大裁员：从每个卡堆中随机不公开地移除2/6的卡（取整）。\n\n6、多周目：当声望达到20时，不直接获胜，而是清空声望（不补偿超出20的声望），再次达到20声望时获胜。此畸变下，移除羁绊“主角团”，“宿命魔咒”的任务奖励改为20声望，“潜力无穷”技能不能获得自己伙伴的技能。\n\n7、马不停蹄：开局前，投两个骰子，本局游戏永久增加其点数和数量的公共任务栏。\n\n8、忆苦思甜：所有玩家第一个回合开始时扣除2金币、2声望。对局中不能刷新任务。一回合只能招一个伙伴。刷新集市所需社交点上调至2，但一回合可多次刷新。你每移动到一个小马谷非建筑格子时，立刻失去1点移动点。天马维加斯只能用声望换金币、高档场所只能用金币换声望。偷窃失败后立刻关进地狱。移除丹青。\n","chapters":[{"id":"c1","title":"开局与胜利","source":"原规则书第 1、2、6、7 页","groups":[{"title":"游戏目标","lines":["2～6 名玩家各扮演一匹来到小马镇的小马。通过接任务、招募伙伴、使用道具、调查和交易积累声望。常规对局中，自己的声望达到 20 即获胜。计算能否获胜时看声望条；「折合声望」用于比较局势和检查特定卡牌条件。启用「多周目」时，胜利条件按畸变章节结算。"]},{"title":"摆桌与起始资源","lines":["将各牌堆分别洗匀。翻开 3 张任务卡放在公共任务栏，再翻开 3 张道具卡放在集市栏。其余牌堆放在地图旁备用。名字标在格子里的地点是建筑，站在建筑上可以使用其功能。","每人选择一个角色，将立绘棋子放在市政厅，把声望条放在角色卡下。每人开局获得 5 金币和 2 声望，然后应用角色的开局效果，再决定行动顺序。模拟器里可用两个计数器分别记录金币和声望。","卡面上写的 1 金币对应一枚实体银币，实体金币值 5 金币，宝石值 10 金币。","遇到规则未涵盖或解释不清的情况，由同桌玩家一起商定处理方式。"]},{"title":"什么是折合声望","lines":["在自己的声望上，加上伙伴通常招募所需的声望费用。宝藏卡每张折合 4 声望，反派伙伴不计折合声望。卡面会注明何时用折合声望比较，例如反派招募和「宿命魔咒」。"]}]},{"id":"c2","title":"回合、属性与判定","source":"原规则书第 2、3、4、7 页","groups":[{"title":"回合里可以做什么","lines":["回合开始时，按速度获得行动点，按社交获得社交点。通常花 1 行动点移动 1 格；领取任务、买卖、工作、招募等分别消耗社交点。可以根据路线安排开销。回合结束时剩余行动点、社交点都清空。","写着「全部社交点（满）」的行动，要求本回合还没有用过社交点，再一次花光全部社交点。被要求「跳过回合」时，该回合空过，回合前和回合后的效果照常结算。"]},{"title":"六项属性","lines":["力量决定负重，也就是最多能携带多少张道具卡。速度决定每回合的行动点。社交决定每回合的社交点。魔法、魅力和心灵主要用于判定。指定用哪一项，就按对应属性结算。","团队由自己和所有伙伴组成。各项团队属性取团队成员面板中的最高值，心灵可以选用团队成员中的任意一个值。招募新伙伴时，技能和羁绊立即生效；该伙伴的面板数值从你的下个回合开始前生效。"]},{"title":"怎么做一次判定","lines":["判定结果等于相应面板数值加上一颗骰子的点数。结果达到规定难度即成功。例如难度 ≥6，结果正好为 6 也算成功。","旧牌面若写「判定难度 +N」，结算时按「判定结果 −N」处理；写「判定难度 −N」，按「判定结果 +N」处理。同一效果只应用一次。例如目标是 7、掷骰和属性相加为 6，判定结果 +1 后以 7 通过。眼镜、雷雨云、送冬迎春、瓶息怒火、和煦光流、无序的具体效果见「卡牌现行效果」。对手比较判定的偷窃另有胜负条件。"]}]},{"id":"c3","title":"移动与地图","source":"原规则书第 1、5、7 页","groups":[{"title":"铁路与低保","lines":["虚线铁路连接的是车站。普通乘车从本站到下一站，花费 1 金币和 1 行动点。跨区域须乘车；遇到可跨越板块缝隙的情形，把两块地图视作拼合来判断对面的格子和移动方向。","牦牦斯坦与水晶帝国之间的铁路已拆除。Boss 可以免费使用铁路。在一个地块内没有钱，并且该地块内没有可获得金币的办法（如打工、卖道具、领取任务奖励）时，可按低保免费坐一站车。"]},{"title":"无尽之森","lines":["深绿色格子是无尽之森。在林中每次移动前，先指定目标格，再掷一颗骰子。2～5 到达目标格，1 到目标格左侧，6 到目标格右侧。"]}]},{"id":"c4","title":"领取、刷新与完成任务","source":"原规则书第 1、2 页","groups":[{"title":"接任务","lines":["在橙框的市政厅或水晶城堡，花 1 社交点从公共任务栏领取一张任务，再从任务牌堆翻一张补位。每人通常最多同时持有 2 个任务。完成卡上的要求即领取奖励；主动放弃一个任务花费 1 声望。卡牌对领取、完成或弃牌有特殊规定时，按该牌的现行效果结算。"]},{"title":"刷新任务","lines":["只有自己的任务栏为空时，才能花 1 社交点刷新公共任务。一次刷新所有展示中的任务，每人每回合最多刷新一次。完成或被刷掉的任务进入任务弃牌堆；任务牌堆用完后，把弃牌洗匀再用。"]},{"title":"奖励图标","lines":["星星表示声望，钱币表示金币，方框问号表示随机道具。问号马头表示抽一张伙伴卡，你可以获得该伙伴，也可以选择获得 4 声望。"]}]},{"id":"c5","title":"集市、装备与负重","source":"原规则书第 2、3 页","groups":[{"title":"买卖和刷新","lines":["三个集市共用同一组 3 张展示道具。购买时支付牌面买入价和 1 社交点，拿走道具，再翻一张补位。出售自己的道具花费 1 社交点，获得牌面卖出价。花 1 社交点可以刷新整个集市栏，每回合只能用社交点刷新一次。"]},{"title":"手里和装备栏里的道具","lines":["深蓝色是装备，浅蓝色是消耗品。获得的道具明牌拿在手上。每人有 2 个装备栏，普通装备放入栏位才生效；消耗品打出并弃置时生效。装备可收回手上，每回合限一次。","手牌和装备栏里的道具都占负重。自己的回合可随时弃掉道具；负重已满，先弃旧道具才能获得新的。被刷新、使用或弃掉的普通道具进入道具弃牌堆，牌堆用完后洗回。宝藏道具另按宝藏规则处理。"]},{"title":"属性变化要同步结算","lines":["装备或卸下改变力量、速度、社交的装备时，分别同步增加或扣除等量的负重、行动点、社交点。行动点和社交点可以因此降到负数。使用增加这些属性的消耗品时，也获得对应数量的负重、行动点或社交点。"]}]},{"id":"c6","title":"打工与兑换","source":"原规则书第 4、5 页","groups":[{"title":"黄色建筑 · 打工","lines":["低级打工点花费 2 社交点，用该建筑指定的属性判定，结果 ≥6 获得 1 金币。高级打工点在马哈顿和天气工厂，花 2 社交点，用任意一种属性判定，结果 ≥8 获得 2 金币。","| 低级打工点 | 判定属性 |","| 暮光城堡 | 魔法 |","| 甜苹果园 | 力量 |","| 方糖屋 | 社交 |","| 时装店 | 魅力 |","| 小蝶家 | 心灵 |","| 云宝家 | 速度 |"]},{"title":"绿色建筑 · 交换处","lines":["在马哈顿高档场所或天马维加斯，每次花 2 社交点，可用 3 金币换 1 声望，或用 1 声望换 3 金币。启用「忆苦思甜」时，两处的兑换方向各有限制。"]}]},{"id":"c7","title":"伙伴、团队与羁绊","source":"原规则书第 4、7 页","groups":[{"title":"在哪里招募","lines":["在粉框的友谊学院或宴会厅，花 2 社交点做一次社交判定。按结果翻开伙伴卡，然后支付卡上的招募费用，或满足其特殊招募条件，从本次翻开的卡中最多招募 1 个伙伴。","| 社交判定结果 | 翻开伙伴卡 |","| ≤4 | 1 张 |","| 5～6 | 2 张 |","| 7～8 | 3 张 |","| ≥9 | 4 张 |"]},{"title":"栏位与遣散","lines":["通常有 3 个伙伴栏位。花 2 社交点可遣散一个伙伴。栏位已满又要接纳一张占栏的伙伴牌时，须腾出位置，否则新牌作废。未被招募或被遣散的普通伙伴回到伙伴池；每次招募前洗牌。"]},{"title":"羁绊何时生效","lines":["获得伙伴后，技能和羁绊立即生效，按各自的触发条件结算。两个伙伴的羁绊效果相同时，不重复触发。「占用伙伴栏但不视为伙伴」表示该牌仍占栏位，在伙伴栏中却不算该玩家的伙伴；这种「非伙伴」属性不能被失效。它会影响天马无畏、「机器」等要求没有伙伴的效果。"]}]},{"id":"c8","title":"调查与宝藏","source":"原规则书第 6、7 页","groups":[{"title":"紫色建筑 · 调查","lines":["在调查点花费全部社交点（满），用任意一种属性判定。结果 ≥12，翻开 3 张宝藏卡，可选择获得其中 1 张。任务和伙伴可以降低调查难度。调查点产出宝藏后在格子上放置标记，此后任何人都不能再调查此格，除非有规则或卡牌明确重置它。"]},{"title":"宝藏牌堆","lines":["宝藏包括道具、伙伴和任务，使用方式同对应的普通牌。每张宝藏卡折合 4 声望。未被选择的宝藏卡回到宝藏牌堆，抽卡前洗牌；使用或弃掉的宝藏卡移除游戏。宝藏任务不能被纸笔偷走，宝藏道具和宝藏伙伴可被正常偷走。","使用星璇技能或「友谊大使」时，即使没有获得宝藏，该调查点仍不能继续调查。糖糖等能重置地块的效果按卡牌结算。"]}]},{"id":"c9","title":"偷窃与监狱","source":"原规则书第 5 页","groups":[{"title":"费用和次数","lines":["团队心灵小于 2 才能偷窃。一次花 2 社交点，每回合最多偷窃一次。两个回合不能偷同一目标，目标包括对手、打工点和集市。崔克茜的羁绊和「心想事成之书」会改变其中的限制。"]},{"title":"选择目标与结算","lines":["心灵 1 可偷任意打工点或集市。自选一项面板属性判定，打工点难度为 7，成功获得 3 金币；集市难度为 7，成功选取 1 件展示道具。此档失败后不再受原本的一回合惩罚。","心灵 0 还可偷同格的其他玩家。你和对手以你选择的属性分别判定，你的结果必须高于对方才成功。成功可取走其 3 金币或 1 件道具；失败则就地关进监狱，跳过 1 回合。","心灵 −1 及以下偷窃玩家时还可选择一个伙伴，同一局仅能以此法成功偷得伙伴一次。心灵 −1 档的失败惩罚为跳过 2 回合。跳过回合时仍结算回合前后的效果。"]}]},{"id":"c10","title":"反派与主线任务","source":"原规则书第 6 页","groups":[{"title":"触发反派","lines":["场上有玩家的折合声望大于 10，且你的折合声望全场最低时，可在地狱提交「无锁不开钥匙」，或在地狱按「释放反派」任务招募。招募时翻开 3 张反派卡，选择 1 张。反派是伙伴，场上同时只能有 1 个反派伙伴，反派伙伴不计折合声望。","和煦光流的「邪恶笔友」有单独的触发条件。当场上有玩家的折合声望大于 10，且你的折合声望全场最低时，到达地狱就可以免费招募一个反派。每局可用一次。","冥影满足条件时会转为反派。若场上已有反派伙伴，原规则和热更新均未明确如何处理这次转化，由同桌玩家商定。"]},{"title":"击败反派","lines":["招募后找出该反派对应的主线任务，对其他所有玩家生效。完成主线任务可击败反派，将其移出游戏，并按任务发放奖励。各主线的判定、奖励与击败条件见图鉴的「主线任务」，本页「卡牌现行效果」收录热更新修改过的条目。"]}]},{"id":"c11","title":"选角与玩法参考","source":"原规则书第 7～14 页","groups":[{"title":"起手怎么选","lines":["先浏览角色、查看起始任务，再决定第一回合是否在市政厅接取附近能完成的任务。路过集市时，优先考虑能服务当前路线的道具。普通任务、伙伴、打工或调查都可以积累优势，具体路线取决于抽牌和当前地点。"]},{"title":"十个角色","lines":["红方依靠判定奖励，适合调查。循雨以速度起步，适合跑任务和跨区。浊星可在一局两次改变一个道具的分类，能配合特殊招募。大布莱恩每回合开始前可选一项属性 +1，持续到自己的下一回合开始前；魅力为 4。","正负等式以力量起步，可围绕道具的使用规划。橙羽适合以移动和完成任务获取收益。蛋黄有乘车优势，适合跨区域任务。机遇骰子可让下次判定结果 +2，一局两次，同一次判定前限用一次。夜灵的价值取决于节奏和对手的负面效果。丹青适合社交与招募，心灵为 2，开局失去 2 声望和 3 金币。"]},{"title":"九种路线","lines":["任务流借速度和移动效果缩短跑图时间；暮光闪闪、斯派克和风雪之心可服务接取与完成任务。伙伴流以招募、羁绊奖励和遣散后重组为主，留意社交点和栏位，萍琪派、起司三明治与镇长是常见选择。","独狼流利用「没有伙伴」时生效的技能和装备。天马无畏、机器、宠物及不视为伙伴的效果可配合使用。「机器」现提供负重 +2；「耳机」现在看自己的任务栏是否为空。赚钱流用打工、伙伴技能赚金币，再到交换处换声望；史密斯婆婆、镇长等能提高这条路线的效率。","魅力流围绕瑞瑞制作与出售时装。可用魅力较高的伙伴和衣服达到判定条件，甜心宝宝与可可帕梅可提供配合。注意时装也占负重。","偷窃流需要把团队心灵降到可偷窃范围。余晖烁烁当前心灵为 0，配合崔克茜的「同流合污」可改变次数限制；普通偷窃仍消耗 2 社交点。拉琴流靠奥克塔维亚的技能由心灵和社交获取收益，可围绕提琴、维尼尔和伙伴面板安排资源。","调查流依靠降低调查难度、重置调查点和选择宝藏获利。星璇可在成功时放弃翻牌，直接获得 4 声望或 8 金币；糖糖可在皇城降低调查难度，并能重置已调查的地块。","反派流是落后时的翻盘选择。注意钥匙、和煦光流与「释放反派」任务。无序、邪茧女王、黑晶王、梦魇之月、提雷克、星光熠熠影响局势的方式不同；宝藏伙伴冥影也可能转为反派。招募前先看对应主线，判断对手有多容易击败它。"]}]},{"id":"card-rules","title":"卡牌现行效果","source":"按当前热更新整理","groups":[{"title":"判定修正","lines":["“和煦光流”的当前结算。「终末之末」在你拥有提雷克或邪茧时生效，你的判定结果 +1。旧牌面写作判定难度 −1。","“无序”的当前结算。「混沌之王」掷出 4 时，其他玩家的判定结果 −2，持续一回合。旧牌面写作判定难度 +2。","“送冬迎春”的当前结算。任务生效后，你的判定结果 −1。每次判定累计掷出的骰子点数，累计达到 12 后领取任务奖励。旧牌面写作判定难度 +1。","“瓶息怒火”的当前结算。团队心灵 −2，你的判定结果 −1。到达暮光城堡后解除。旧牌面写作判定难度 +1。","“雷雨云”的当前结算。标记一格范围内的对手判定结果 −2，直至范围内有对手掷出 1 或 6。旧牌面写作判定难度 +2。","“眼镜”的当前结算。装备后团队魅力 +1。装备后的团队魅力至少为 5 时，你的所有判定结果 +1。旧牌面写作判定难度 −1。"]},{"title":"角色卡","lines":["“大布莱恩”魅力为4。\n技能变形魔法：每回合开始前，选择一项属性，使你的该项属性到你下一回合开始前+1。","“丹青”心灵为2。\n（被）种族歧视技能：开局失去2声望和3金币。","“浊星”技能魔法把戏：将一个道具的分类改变为任意分类（一局两次）。","“机遇骰子”技能：使你的下次判定结果+2（一局2次，一次判定前只能使用1次）。"]},{"title":"任务卡","lines":["“牛仔竞技之星”任务描述：在不携带伙伴的情况下，到巴尔的马花费全部社交点（满），进行所有种类判定，难度≥7。若成功三项及以上，视为成功，否则失败。","“节日盛装”任务描述：到时装店花费2社交点成功进行一次≥7的魅力判定。\n任务奖励：从道具牌堆拿一张牌扣放视为“时装”。（“时装”被出售后出售者获得2声望或4金币。）","“动物救助”任务奖励：结果每超过6一点，获得1声望，最多获得3声望。","“狮鹫秘宝”任务奖励：你在狮鹫岩调查难度始终-5。"]},{"title":"道具卡","lines":["“机器”能力：负重+2，如果你没有伙伴，则你手牌中的装备也生效。","“宠物”能力：如果你有伙伴栏被占用且没有伙伴，则装备后全部团队属性+1。","“耳机”能力：若你任务栏是空的，你的全部团队属性+1。","“蝴蝶结”能力：装备后，被偷窃时，你的骰子点数获得等于你的团队心灵值的加值。（被有反派的玩家偷窃时不生效）"]},{"title":"普通伙伴卡","lines":["“塞拉斯蒂娅公主”特招：你的折合声望为全场最低。","“露娜公主”全属性为4","“和煦光流”速度为3","“暮光闪闪”友谊公主技能：若你有其他伙伴，完成任何任务后多获得1声望。","“瑞瑞”社交为3，力量为3\n完美设计技能：你可在时装店花费2社交点进行一次魅力判定，≥10则从道具牌堆拿一张牌扣放视为“时装”。“时装”被出售后出售者获得2声望或4金币","“萍琪派”特殊招募条件：在你有两个伙伴时，花费一个派对大炮。","“小蝶”羁绊序蝶组：若你拥有无序，则无序不再视为反派且失去技能，谐律再临立刻失效。你获得6声望。","“余晖烁烁”心灵为0。","“斯派克”公主来信技能：每回合一次，你可以花费1社交点在任意位置接受一个任务。\n羁绊：若你拥有暮光闪闪，斯派克的「公主来信」没有次数限制，暮光闪闪的速度变为 3。","“天马无畏”羁绊：闯祸赔偿：若你没有伙伴，则你满足任务描述后不算任务完成，须额外弃置1金币才算任务完成。","“提亚拉&席尔瓦”心灵为0；\n特殊招募条件：你的团队心灵＜2；\n横行霸道技能：当你成功偷窃对手后，使其下次判定结果-1。","“可可帕梅”慷慨相助技能：花费1金币，将下次判定改为魅力或心灵判定，如果下次判定有判定难度且成功，你获得1金币。\n分店开业羁绊：出售时装时多获得1声望或2金币。","“崔克茜”心灵为0；\n羁绊同流合污：若你拥有余晖，则余晖的技能额外获得1声望，且你偷窃没有次数限制。","“起司三明治”不再提供速度。","“糖糖”特务学技能：你在皇城调查难度-1。若你处于一个已调查过的地块，你可花费3金币将其重置。","“天琴”人类学技能：你在招募伙伴时，社交判定结果+4。","“Dj-pon 3”维新派音乐：在除车站外任意建筑，花费2社交点成功进行一次≥8的魅力判定，可获得4金币。"]},{"title":"宝藏卡","lines":["“欲擒故纵”奖励：每个回合内，你每失去2金币，获得1声望。","“神秘救星”奖励为12声望。","“宿命魔咒”任务描述：你的伙伴栏+2，拥有6个伙伴的情况下折合声望≥28","“谐律之源”能力：对一格范围内有反派伙伴的对手使用，立即击败反派，你获得7声望。","“心想事成之书\"能力：装备后团队心灵-2。本局你可额外偷窃对手伙伴卡1次，且每回合第一次偷窃只花费1社交点。","“星璇”不再提供速度。\n游学者技能：你调查成功后，可选择不翻开且不获得宝藏卡，而是获得4声望或者8金币。","“冥影”心灵改为-1。\n暗影魔驹技能：当场上存在折合声望＞10的玩家，且你的折合声望为全场最低，并成功进行过一次偷窃时，解锁二技能和第二套面板，冥影变为反派并触发其主线任务。","“石蹄”速度为6。\n技能：小马国故事传承者：若你没有伙伴，则你可以接受不因完成而进入弃牌堆的任务。\n羁绊：偶像力量：若你拥有苹果杰克，则苹果杰克不视为伙伴，且你可将移动点转换为社交点。"]},{"title":"反派卡与主线卡","lines":["“邪茧女王”技能幻形渗透：伙伴栏+3，招募邪茧时，遣散其他玩家的非宝藏伙伴并返还其2倍于被遣散伙伴数量的声望，之后秘密标记6张伙伴卡为幻形灵，当有玩家招募幻形灵时，返还其招募花费，你获得这个伙伴或2声望。当幻形灵被招募或进入伙伴栏时，其不再会是幻形灵，你可立即标记另一张伙伴卡。","“皇城婚礼”任务描述：在你的团队达成羁绊（这些羁绊至少需要两张伙伴卡）的情况下和邪茧同格时，邪茧被击败。\n任务奖励：所有正派玩家获得3声望，击败邪茧的玩家再抽一张伙伴，选择获得该伙伴还是4声望。","“提雷克” 力量、速度、社交、魔法、魅力为4。力量汲取技能：你每有6声望，你的全部团队数值+2（心灵除外），对手的全部团队数值-1（心灵除外，不会小于2）","“黑晶王”我的帝国技能：每当其他玩家购买道具时或使用铁路时，将支付的金币交给你。每回合你最多以此获得6金币。\n风暴封锁技能：每回合一次，你可花费3金币，让一个格子对其它玩家不可及一回合，其上玩家立刻获得1行动点并须离开此格。","“帝国夺权”触发时，立刻将道具弃牌堆洗回。","“谐律再临”任务描述：若谐律之源不在场，则找出谐律之源，由无序秘密选定一个建筑格将其藏进其中，当有玩家到达此格时获得谐律之源。当玩家大于4个时，无序可将谐律之源藏在任意非无尽之森格。需用谐律之源击败无序。","“找回个性”任务描述：其他有伙伴的玩家，到平等镇通过四个任意不同属性判定一次，≥6为成功，你的伙伴解禁，判定一次消耗1社交点，失败则遭到关押，跳过回合。当所有有伙伴的玩家都解禁后，星光被击败。"]}]},{"id":"variants","title":"可选畸变","source":"按当前热更新整理","groups":[{"title":"开局前选择","lines":["每局开始前，可以从下列规则中选择任意项，作为本局的额外规则："]},{"title":"1、大力出奇迹","lines":["从开局前开始，当你的团队力量首次超过2/4/6时，抽取1/2/3张道具。若同时满足多级力量要求，则获得多级力量要求所对应的奖励。"]},{"title":"2、魔法对决","lines":["魔法对决出现时，立刻进入当前回合玩家任务栏。该任务离开任务栏时，立刻进入下家任务栏。 若因玩家任务栏满而无法进入，则暂时移出游戏，直到那名玩家任务栏出现空位。"]},{"title":"3、特快专列","lines":["在任意火车站花费1金币和1行动点可以抵达任意火车站。靠低保坐车仍然只能抵达下一站。"]},{"title":"4、Under Our Spell","lines":["所有除了“雷雨云”和“纸笔”的道具都可以向两格范围内的对手扔出，使其跳过下个回合，然后进入弃牌堆。一名角色在“跳过回合”期间不能被对手的道具“跳过回合”。雷雨云、纸笔在进入弃牌堆后，如果道具牌堆比三个金币薄（约21张），将其洗回道具牌堆。雷雨云和纸笔的买入价和卖出价下调至0。"]},{"title":"5、孩之宝大裁员","lines":["从每个卡堆中随机不公开地移除2/6的卡（取整）。"]},{"title":"6、多周目","lines":["当声望达到20时，不直接获胜，而是清空声望（不补偿超出20的声望），再次达到20声望时获胜。此畸变下，移除羁绊“主角团”，“宿命魔咒”的任务奖励改为20声望，“潜力无穷”技能不能获得自己伙伴的技能。"]},{"title":"7、马不停蹄","lines":["开局前，投两个骰子，本局游戏永久增加其点数和数量的公共任务栏。"]},{"title":"8、忆苦思甜","lines":["所有玩家第一个回合开始时扣除2金币、2声望。对局中不能刷新任务。一回合只能招一个伙伴。刷新集市所需社交点上调至2，但一回合可多次刷新。你每移动到一个小马谷非建筑格子时，立刻失去1点移动点。天马维加斯只能用声望换金币、高档场所只能用金币换声望。偷窃失败后立刻关进地狱。移除丹青。"]}]}],"pages":[{"file":"规则图片/规则书分页/00 封面.png","title":"封面"},{"file":"规则图片/规则书分页/01 第01页.png","title":"第01页"},{"file":"规则图片/规则书分页/02 第02页.png","title":"第02页"},{"file":"规则图片/规则书分页/03 第03页.png","title":"第03页"},{"file":"规则图片/规则书分页/04 第04页.png","title":"第04页"},{"file":"规则图片/规则书分页/05 第05页.png","title":"第05页"},{"file":"规则图片/规则书分页/06 第06页.png","title":"第06页"},{"file":"规则图片/规则书分页/07 第07页.png","title":"第07页"},{"file":"规则图片/规则书分页/08 第08页.png","title":"第08页"},{"file":"规则图片/规则书分页/09 第09页.png","title":"第09页"},{"file":"规则图片/规则书分页/10 第10页.png","title":"第10页"},{"file":"规则图片/规则书分页/11 第11页.png","title":"第11页"},{"file":"规则图片/规则书分页/12 第12页.png","title":"第12页"},{"file":"规则图片/规则书分页/13 第13页.png","title":"第13页"},{"file":"规则图片/规则书分页/14 第14页.png","title":"第14页"},{"file":"规则图片/规则书分页/15 封底.png","title":"封底"}],"book":"规则图片/规则书完整原图.png","setup":"规则图片/开局提示（桌面便签）.png","media":{"任务卡图片/主线任务/01 打开宝盒.png":[0,2472942,"image/webp",2162,1454,"assets/0.webp"],"任务卡图片/主线任务/02 光影对决.png":[1,2602092,"image/webp",2161,1454,"assets/1.webp"],"任务卡图片/主线任务/03 帝国夺权.png":[2,3002896,"image/webp",2162,1454,"assets/2.webp"],"任务卡图片/主线任务/04 皇城婚礼.png":[3,2804946,"image/webp",2161,1454,"assets/3.webp"],"任务卡图片/主线任务/05 梦魇之夜.png":[4,2919188,"image/webp",2162,1453,"assets/4.webp"],"任务卡图片/主线任务/06 找回个性.png":[5,2587472,"image/webp",2161,1453,"assets/5.webp"],"任务卡图片/主线任务/07 谐律再临.png":[6,2826464,"image/webp",2162,1454,"assets/6.webp"],"任务卡图片/普通任务/01 家族聚会.png":[7,2555930,"image/webp",2162,1454,"assets/7.webp"],"任务卡图片/普通任务/02 魔彩苹果.png":[8,2595958,"image/webp",2162,1454,"assets/8.webp"],"任务卡图片/普通任务/03 物有所值.png":[9,2903490,"image/webp",2161,1454,"assets/9.webp"],"任务卡图片/普通任务/04 毒玩笑.png":[10,2660496,"image/webp",2162,1454,"assets/10.webp"],"任务卡图片/普通任务/05 精灵飞蝇.png":[11,2509536,"image/webp",2162,1454,"assets/11.webp"],"任务卡图片/普通任务/06 化茧成蝠.png":[12,2193832,"image/webp",2162,1454,"assets/12.webp"],"任务卡图片/普通任务/07 新生入校.png":[13,2795136,"image/webp",2161,1454,"assets/13.webp"],"任务卡图片/普通任务/08 暖炉夜.png":[14,2944260,"image/webp",2162,1454,"assets/14.webp"],"任务卡图片/普通任务/09 送冬迎春.png":[15,2517656,"image/webp",2162,1453,"assets/15.webp"],"任务卡图片/普通任务/10 天角蜕变.png":[16,2330804,"image/webp",2162,1453,"assets/16.webp"],"任务卡图片/普通任务/11 蹬球大赛.png":[17,2975128,"image/webp",2161,1453,"assets/17.webp"],"任务卡图片/普通任务/12 共度难关.png":[18,2339712,"image/webp",2162,1453,"assets/18.webp"],"任务卡图片/普通任务/13 点滴生活.png":[19,3201226,"image/webp",2162,1454,"assets/19.webp"],"任务卡图片/普通任务/14 目中无马.png":[20,2461336,"image/webp",2162,1454,"assets/20.webp"],"任务卡图片/普通任务/15 布里兹迁徙.png":[21,2750406,"image/webp",2161,1454,"assets/21.webp"],"任务卡图片/普通任务/16 危险表演.png":[22,2497942,"image/webp",2162,1454,"assets/22.webp"],"任务卡图片/普通任务/17 软糖派对.png":[23,2335828,"image/webp",2162,1454,"assets/23.webp"],"任务卡图片/普通任务/18 萍琪成灾.png":[24,2403026,"image/webp",2162,1454,"assets/24.webp"],"任务卡图片/普通任务/19 我为票狂.png":[25,2344528,"image/webp",2161,1454,"assets/25.webp"],"任务卡图片/普通任务/20 龙卷供水.png":[26,2402896,"image/webp",2162,1454,"assets/26.webp"],"任务卡图片/普通任务/21 小马之声.png":[27,2562806,"image/webp",2162,1454,"assets/27.webp"],"任务卡图片/普通任务/22 小马国大赛.png":[28,2895540,"image/webp",2162,1454,"assets/28.webp"],"任务卡图片/普通任务/23 魔法研究.png":[29,2578314,"image/webp",2161,1454,"assets/29.webp"],"任务卡图片/普通任务/24 恶作剧惊魂.png":[30,2693038,"image/webp",2162,1454,"assets/30.webp"],"任务卡图片/普通任务/25 夏日节庆典.png":[31,2348456,"image/webp",2162,1454,"assets/31.webp"],"任务卡图片/普通任务/26 节日盛装.png":[32,1970480,"image/webp",2162,1454,"assets/32.webp"],"任务卡图片/普通任务/27 马哈顿之旅.png":[33,2557254,"image/webp",2161,1454,"assets/33.webp"],"任务卡图片/普通任务/28 铁威训练营.png":[34,2067272,"image/webp",2162,1454,"assets/34.webp"],"任务卡图片/普通任务/29 萍琪保姆.png":[35,2559532,"image/webp",2162,1453,"assets/35.webp"],"任务卡图片/普通任务/30 动物救助.png":[36,2744056,"image/webp",2162,1453,"assets/36.webp"],"任务卡图片/普通任务/31 连心之声.png":[37,2537396,"image/webp",2161,1453,"assets/37.webp"],"任务卡图片/普通任务/32 兄弟之夜.png":[38,2825888,"image/webp",2162,1453,"assets/38.webp"],"任务卡图片/普通任务/33 宠物管家.png":[39,2118254,"image/webp",2162,1454,"assets/39.webp"],"任务卡图片/普通任务/34 因材施教.png":[40,2619554,"image/webp",2162,1454,"assets/40.webp"],"任务卡图片/普通任务/35 牛仔竞技之星.png":[41,2438660,"image/webp",2161,1454,"assets/41.webp"],"任务卡图片/普通任务/36 苹果鲁萨保卫战.png":[42,2474358,"image/webp",2162,1454,"assets/42.webp"],"任务卡图片/普通任务/37 时装周.png":[43,2180048,"image/webp",2162,1454,"assets/43.webp"],"任务卡图片/普通任务/38 木精狼入侵.png":[44,2646164,"image/webp",2162,1454,"assets/44.webp"],"任务卡图片/普通任务/39 金马掌会员.png":[45,3397732,"image/webp",2161,1454,"assets/45.webp"],"任务卡图片/普通任务/40 落叶长跑.png":[46,2665762,"image/webp",2162,1454,"assets/46.webp"],"任务卡图片/普通任务/41 巨龙之密.png":[47,1930452,"image/webp",2162,1454,"assets/47.webp"],"任务卡图片/普通任务/42 迷失在平等镇.png":[48,2615306,"image/webp",2162,1454,"assets/48.webp"],"任务卡图片/普通任务/43 彩虹瀑布露营.png":[49,2315072,"image/webp",2161,1454,"assets/49.webp"],"任务卡图片/普通任务/44 掠夺之种.png":[50,2650598,"image/webp",2162,1454,"assets/50.webp"],"任务卡图片/普通任务/45 在林中城堡的背叛.png":[51,2114518,"image/webp",2162,1454,"assets/51.webp"],"任务卡图片/普通任务/46 释放反派.png":[52,2405092,"image/webp",2162,1454,"assets/52.webp"],"任务卡图片/普通任务/47 沼泽热.png":[53,2284550,"image/webp",2161,1454,"assets/53.webp"],"任务卡图片/普通任务/48 探索档案馆.png":[54,2143532,"image/webp",2162,1454,"assets/54.webp"],"任务卡图片/普通任务/49 魔法对决.png":[55,2474726,"image/webp",2162,1453,"assets/55.webp"],"任务卡图片/普通任务/50 瓶息怒火.png":[56,2265436,"image/webp",2162,1453,"assets/56.webp"],"任务卡图片/普通任务/51 友校竞争.png":[57,2374162,"image/webp",2161,1453,"assets/57.webp"],"任务卡图片/普通任务/52 雪中送炭.png":[58,2010496,"image/webp",2162,1453,"assets/58.webp"],"任务卡图片/普通任务/53 明星合照.png":[59,1991852,"image/webp",2162,1454,"assets/59.webp"],"任务卡图片/普通任务/54 苹果木车赛.png":[60,2490044,"image/webp",2162,1454,"assets/60.webp"],"任务卡图片/普通任务/55 蛋糕谜案.png":[61,2778804,"image/webp",2161,1454,"assets/61.webp"],"任务卡图片/普通任务/56 狮鹫秘宝.png":[62,2645198,"image/webp",2162,1454,"assets/62.webp"],"任务卡图片/普通任务/57 天气工厂参观.png":[63,2476810,"image/webp",2162,1454,"assets/63.webp"],"任务卡图片/普通任务/58 阴差阳错.png":[64,2546880,"image/webp",2162,1454,"assets/64.webp"],"任务卡图片/普通任务/59 水晶洗礼.png":[65,2589208,"image/webp",2161,1454,"assets/65.webp"],"任务卡图片/普通任务/60 艾里斯峰之旅.png":[66,2170818,"image/webp",2162,1454,"assets/66.webp"],"卡牌图片/伙伴卡/01 Maud Pie.png":[67,2848220,"image/webp",1442,2151,"assets/67.webp"],"卡牌图片/伙伴卡/02 Mayor.png":[68,1866866,"image/webp",1442,2151,"assets/68.webp"],"卡牌图片/伙伴卡/03 Apple Bloom.png":[69,2449104,"image/webp",1441,2151,"assets/69.webp"],"卡牌图片/伙伴卡/04 Bon Bon.png":[70,2281862,"image/webp",1442,2151,"assets/70.webp"],"卡牌图片/伙伴卡/05 Derpy Hooves.png":[71,2644334,"image/webp",1442,2151,"assets/71.webp"],"卡牌图片/伙伴卡/06 Octavia Melody.png":[72,2722374,"image/webp",1442,2151,"assets/72.webp"],"卡牌图片/伙伴卡/07 Princess Cadance.png":[73,2533560,"image/webp",1442,2151,"assets/73.webp"],"卡牌图片/伙伴卡/08 Apple Jack.png":[74,2791114,"image/webp",1441,2151,"assets/74.webp"],"卡牌图片/伙伴卡/09 Big Macintosh.png":[75,2814620,"image/webp",1442,2151,"assets/75.webp"],"卡牌图片/伙伴卡/10 Vinyl Scratch.png":[76,2820514,"image/webp",1442,2151,"assets/76.webp"],"卡牌图片/伙伴卡/11 Coco Pommel.png":[77,2351000,"image/webp",1442,2150,"assets/77.webp"],"卡牌图片/伙伴卡/12 Cozy Glow.png":[78,3328028,"image/webp",1442,2150,"assets/78.webp"],"卡牌图片/伙伴卡/13 Cheese Sandwich.png":[79,2956968,"image/webp",1441,2150,"assets/79.webp"],"卡牌图片/伙伴卡/14 Daring Do.png":[80,2621200,"image/webp",1442,2150,"assets/80.webp"],"卡牌图片/伙伴卡/15 Diamond Tiara.png":[81,2341852,"image/webp",1442,2150,"assets/81.webp"],"卡牌图片/伙伴卡/16 Doctor Whooves.png":[82,2936610,"image/webp",1442,2151,"assets/82.webp"],"卡牌图片/伙伴卡/17 Fluttershy.png":[83,2158204,"image/webp",1442,2151,"assets/83.webp"],"卡牌图片/伙伴卡/18 Flash Sentry.png":[84,2759278,"image/webp",1441,2151,"assets/84.webp"],"卡牌图片/伙伴卡/19 Lyra Heartstrings.png":[85,2138388,"image/webp",1442,2151,"assets/85.webp"],"卡牌图片/伙伴卡/20 Granny Smith.png":[86,2905160,"image/webp",1442,2151,"assets/86.webp"],"卡牌图片/伙伴卡/21 Princess Celestia.png":[87,2457686,"image/webp",1442,2151,"assets/87.webp"],"卡牌图片/伙伴卡/22 Princess Luna.png":[88,1945536,"image/webp",1442,2151,"assets/88.webp"],"卡牌图片/伙伴卡/23 Rarity.png":[89,2850580,"image/webp",1441,2151,"assets/89.webp"],"卡牌图片/伙伴卡/24 Sweetie Belle.png":[90,2133852,"image/webp",1442,2151,"assets/90.webp"],"卡牌图片/伙伴卡/25 Zecora.png":[91,2789484,"image/webp",1442,2151,"assets/91.webp"],"卡牌图片/伙伴卡/26 Pinkie Pie.png":[92,2453670,"image/webp",1442,2150,"assets/92.webp"],"卡牌图片/伙伴卡/27 Rainbow Dash.png":[93,2890304,"image/webp",1442,2150,"assets/93.webp"],"卡牌图片/伙伴卡/28 Shining Armor.png":[94,2557772,"image/webp",1441,2150,"assets/94.webp"],"卡牌图片/伙伴卡/29 Scootaloo.png":[95,2361930,"image/webp",1442,2150,"assets/95.webp"],"卡牌图片/伙伴卡/30 Starlight Glimmer.png":[96,2593508,"image/webp",1442,2150,"assets/96.webp"],"卡牌图片/伙伴卡/31 Spike.png":[97,1933464,"image/webp",1442,2151,"assets/97.webp"],"卡牌图片/伙伴卡/32 Twilight Sparkle.png":[98,2463938,"image/webp",1442,2151,"assets/98.webp"],"卡牌图片/伙伴卡/33 Sunset Shimmer.png":[99,2965004,"image/webp",1441,2151,"assets/99.webp"],"卡牌图片/伙伴卡/34 Trixie.png":[100,2151288,"image/webp",1442,2151,"assets/100.webp"],"卡牌图片/宝藏卡/01 Thorax.png":[101,2222160,"image/webp",1454,2162,"assets/101.webp"],"卡牌图片/宝藏卡/02 碟机与音响系统.png":[102,2146570,"image/webp",1454,2162,"assets/102.webp"],"卡牌图片/宝藏卡/03 教委会圣徽.png":[103,2328320,"image/webp",1453,2162,"assets/103.webp"],"卡牌图片/宝藏卡/04 苹果榨汁机6000型.png":[104,2462454,"image/webp",1454,2162,"assets/104.webp"],"卡牌图片/宝藏卡/05 谐律之源.png":[105,2291476,"image/webp",1454,2161,"assets/105.webp"],"卡牌图片/宝藏卡/06 心想事成之书.png":[106,2031452,"image/webp",1454,2161,"assets/106.webp"],"卡牌图片/宝藏卡/07 暮光权杖.png":[107,2388980,"image/webp",1453,2161,"assets/107.webp"],"卡牌图片/宝藏卡/08 Autumn Blaze.png":[108,1988358,"image/webp",1454,2161,"assets/108.webp"],"卡牌图片/宝藏卡/09 Flurry Heart.png":[109,1961890,"image/webp",1454,2162,"assets/109.webp"],"卡牌图片/宝藏卡/10 Rockhoof.png":[110,1937194,"image/webp",1454,2162,"assets/110.webp"],"卡牌图片/宝藏卡/11 Stygian.png":[111,2127070,"image/webp",1453,2162,"assets/111.webp"],"卡牌图片/宝藏卡/12 Star Swirl.png":[112,2174666,"image/webp",1454,2162,"assets/112.webp"],"卡牌图片/宝藏卡/13 神秘救星.png":[113,2271938,"image/webp",2161,1453,"assets/113.webp"],"卡牌图片/宝藏卡/14 宿命魔咒.png":[114,2481244,"image/webp",2161,1453,"assets/114.webp"],"卡牌图片/宝藏卡/15 欲擒故纵.png":[115,2821900,"image/webp",2161,1453,"assets/115.webp"],"卡牌图片/宝藏卡/16 照顾天角宝宝.png":[116,2398668,"image/webp",2161,1453,"assets/116.webp"],"卡牌图片/宝藏卡/17 友谊大使.png":[117,2721060,"image/webp",2161,1453,"assets/117.webp"],"卡牌图片/宝藏卡/18 欲罢不能.png":[118,2472402,"image/webp",2161,1453,"assets/118.webp"],"卡牌图片/角色卡/01 大布莱恩.png":[119,1890332,"image/webp",1442,2151,"assets/119.webp"],"卡牌图片/角色卡/02 丹青.png":[120,2006230,"image/webp",1442,2151,"assets/120.webp"],"卡牌图片/角色卡/03 夜灵.png":[121,2081478,"image/webp",1441,2151,"assets/121.webp"],"卡牌图片/角色卡/04 浊星.png":[122,1920554,"image/webp",1442,2151,"assets/122.webp"],"卡牌图片/角色卡/05 蛋黄.png":[123,2017596,"image/webp",1442,2150,"assets/123.webp"],"卡牌图片/角色卡/06 循雨.png":[124,2141574,"image/webp",1442,2150,"assets/124.webp"],"卡牌图片/角色卡/07 正负等式.png":[125,1912678,"image/webp",1441,2150,"assets/125.webp"],"卡牌图片/角色卡/08 红方.png":[126,2146132,"image/webp",1442,2150,"assets/126.webp"],"卡牌图片/角色卡/09 橙羽.png":[127,2124950,"image/webp",1442,2151,"assets/127.webp"],"卡牌图片/角色卡/10 机遇骰子.png":[128,2025036,"image/webp",1442,2151,"assets/128.webp"],"卡牌图片/道具卡/01 耳机.png":[129,2178508,"image/webp",1454,2162,"assets/129.webp"],"卡牌图片/道具卡/02 法杖.png":[130,2384874,"image/webp",1454,2162,"assets/130.webp"],"卡牌图片/道具卡/03 天角兽护身符.png":[131,2213298,"image/webp",1453,2162,"assets/131.webp"],"卡牌图片/道具卡/04 滑板.png":[132,2359456,"image/webp",1454,2162,"assets/132.webp"],"卡牌图片/道具卡/05 魔法书.png":[133,2126452,"image/webp",1454,2162,"assets/133.webp"],"卡牌图片/道具卡/06 故事书.png":[134,2422736,"image/webp",1454,2162,"assets/134.webp"],"卡牌图片/道具卡/07 蝴蝶结.png":[135,2043896,"image/webp",1454,2162,"assets/135.webp"],"卡牌图片/道具卡/08 花束.png":[136,1838994,"image/webp",1453,2162,"assets/136.webp"],"卡牌图片/道具卡/09 话筒.png":[137,1957952,"image/webp",1454,2162,"assets/137.webp"],"卡牌图片/道具卡/10 派对大炮.png":[138,2217976,"image/webp",1454,2162,"assets/138.webp"],"卡牌图片/道具卡/11 机器.png":[139,1925126,"image/webp",1454,2161,"assets/139.webp"],"卡牌图片/道具卡/12 奖杯.png":[140,1941344,"image/webp",1454,2161,"assets/140.webp"],"卡牌图片/道具卡/13 雷雨云.png":[141,1619046,"image/webp",1453,2161,"assets/141.webp"],"卡牌图片/道具卡/14 面具.png":[142,1801876,"image/webp",1454,2161,"assets/142.webp"],"卡牌图片/道具卡/15 苹果派.png":[143,1888136,"image/webp",1454,2161,"assets/143.webp"],"卡牌图片/道具卡/16 宝石.png":[144,1981278,"image/webp",1454,2162,"assets/144.webp"],"卡牌图片/道具卡/17 信物.png":[145,1949620,"image/webp",1454,2162,"assets/145.webp"],"卡牌图片/道具卡/18 无锁不开钥匙.png":[146,1791958,"image/webp",1453,2162,"assets/146.webp"],"卡牌图片/道具卡/19 宠物.png":[147,2359104,"image/webp",1454,2162,"assets/147.webp"],"卡牌图片/道具卡/20 蛋糕.png":[148,2087750,"image/webp",1454,2162,"assets/148.webp"],"卡牌图片/道具卡/21 苹果.png":[149,1812626,"image/webp",1454,2162,"assets/149.webp"],"卡牌图片/道具卡/22 黑色玄石王座碎片.png":[150,2019440,"image/webp",1454,2162,"assets/150.webp"],"卡牌图片/道具卡/23 望远镜.png":[151,1673142,"image/webp",1453,2162,"assets/151.webp"],"卡牌图片/道具卡/24 药剂.png":[152,2173066,"image/webp",1454,2162,"assets/152.webp"],"卡牌图片/道具卡/25 提琴.png":[153,2213834,"image/webp",1454,2161,"assets/153.webp"],"卡牌图片/道具卡/26 马蹄铁.png":[154,2271464,"image/webp",1454,2161,"assets/154.webp"],"卡牌图片/道具卡/27 眼镜.png":[155,1964232,"image/webp",1453,2161,"assets/155.webp"],"卡牌图片/道具卡/28 衣服.png":[156,2190630,"image/webp",1454,2161,"assets/156.webp"],"卡牌图片/道具卡/29 纸杯蛋糕.png":[157,2086080,"image/webp",1454,2162,"assets/157.webp"],"卡牌图片/道具卡/30 纸笔.png":[158,2049690,"image/webp",1454,2162,"assets/158.webp"],"卡牌图片/道具卡/31 拖车.png":[159,2195600,"image/webp",1453,2162,"assets/159.webp"],"反派卡图片/01 无序 Discord.png":[160,2847012,"image/webp",1442,2150,"assets/160.webp"],"反派卡图片/02 星光熠熠 Starlight Glimmer.png":[161,2153752,"image/webp",1441,2150,"assets/161.webp"],"反派卡图片/03 梦魇之月 Nightmare Moon.png":[162,3649960,"image/webp",1442,2150,"assets/162.webp"],"反派卡图片/04 黑晶王 King Sombra.png":[163,2275042,"image/webp",1442,2151,"assets/163.webp"],"反派卡图片/05 提雷克 Lord Tirek.png":[164,3324884,"image/webp",1441,2151,"assets/164.webp"],"反派卡图片/06 邪茧女王 Queen Chrysalis.png":[165,2471646,"image/webp",1442,2151,"assets/165.webp"],"牌背图片/主线任务.png":[166,1538066,"image/webp",1098,732,"assets/166.webp"],"牌背图片/伙伴卡.png":[167,1376060,"image/webp",732,1098,"assets/167.webp"],"牌背图片/反派卡.jpg":[168,1140455,"image/jpeg",1346,2055,"assets/168.jpeg"],"牌背图片/宝藏卡-另一原图.jpg":[169,1008067,"image/jpeg",1453,2161,"assets/169.jpeg"],"牌背图片/宝藏卡.jpg":[170,1278278,"image/jpeg",1346,2055,"assets/170.jpeg"],"牌背图片/普通任务.jpg":[171,794464,"image/jpeg",2161,1453,"assets/171.jpeg"],"牌背图片/角色卡.jpg":[172,3089864,"image/jpeg",1358,2067,"assets/172.jpeg"],"牌背图片/道具卡.png":[173,1163808,"image/webp",732,1098,"assets/173.webp"],"规则图片/开局提示（桌面便签）.png":[174,31404,"image/webp",1520,640,"assets/174.webp"],"规则图片/规则书分页/00 封面.png":[175,124626,"image/webp",585,827,"assets/175.webp"],"规则图片/规则书分页/01 第01页.png":[176,382924,"image/webp",584,827,"assets/176.webp"],"规则图片/规则书分页/02 第02页.png":[177,398816,"image/webp",585,827,"assets/177.webp"],"规则图片/规则书分页/03 第03页.png":[178,419078,"image/webp",584,827,"assets/178.webp"],"规则图片/规则书分页/04 第04页.png":[179,384404,"image/webp",585,827,"assets/179.webp"],"规则图片/规则书分页/05 第05页.png":[180,300034,"image/webp",585,827,"assets/180.webp"],"规则图片/规则书分页/06 第06页.png":[181,473364,"image/webp",584,827,"assets/181.webp"],"规则图片/规则书分页/07 第07页.png":[182,267316,"image/webp",585,827,"assets/182.webp"],"规则图片/规则书分页/08 第08页.png":[183,415906,"image/webp",585,827,"assets/183.webp"],"规则图片/规则书分页/09 第09页.png":[184,337784,"image/webp",584,827,"assets/184.webp"],"规则图片/规则书分页/10 第10页.png":[185,331904,"image/webp",585,827,"assets/185.webp"],"规则图片/规则书分页/11 第11页.png":[186,391684,"image/webp",584,827,"assets/186.webp"],"规则图片/规则书分页/12 第12页.png":[187,422238,"image/webp",585,827,"assets/187.webp"],"规则图片/规则书分页/13 第13页.png":[188,388494,"image/webp",585,827,"assets/188.webp"],"规则图片/规则书分页/14 第14页.png":[189,415312,"image/webp",584,827,"assets/189.webp"],"规则图片/规则书分页/15 封底.png":[190,185408,"image/webp",585,827,"assets/190.webp"],"规则图片/规则书完整原图.png":[191,5910190,"image/webp",4677,1654,"assets/191.webp"]}}</script>
+
+<script>
+const storePrefix = 'equestria-reader:';
+function readStore(storage,key,fallback){try{const value=storage.getItem(storePrefix+key);return value===null?fallback:value;}catch(_){return fallback;}}
+function saveStore(storage,key,value){try{storage.setItem(storePrefix+key,value);}catch(_){}}
+// Access to the storage property itself can throw for local files or privacy settings.
+function stored(key,fallback,session){try{return readStore(session?window.sessionStorage:window.localStorage,key,fallback);}catch(_){return fallback;}}
+function remember(key,value,session){try{saveStore(session?window.sessionStorage:window.localStorage,key,value);}catch(_){}}
+const data = JSON.parse(document.getElementById("site-data").textContent);
+const get = id => document.getElementById(id);
+const pane = get("reading-pane");
+const viewer = get("viewer");
+const cardById = new Map(data.cards.map(card => [card.id, card]));
+const sectionById = new Map(data.sections.map(section => [section.id, section]));
+const categoryById = new Map(data.categories.map(category => [category.id, category]));
+const updatedCard = new Map();
+for (const card of data.cards) {
+  for (const [section, index] of card.updates) {
+    if (section !== "1") updatedCard.set(section + "-" + index, card);
+  }
+}
+const copiedImages = new Map();
+const digit85 = new Uint8Array(128);
+Array.from("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#$%&()*+-;:=>?@^_" + String.fromCharCode(96) + "{|}~")
+  .forEach((ch,index) => { digit85[ch.charCodeAt(0)] = index; });
+const query = {rules: "", cards: ""};
+const pageSize = 12;
+let currentPage = 1;
+let currentRoute;
+let selection = [];
+let activeMedia = null;
+let flipped = false;
+
+function el(tag, className, value) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (value !== undefined) node.textContent = value;
+  return node;
+}
+
+function assetUrl(path) {
+  const [id,length,mime,,,file] = data.media[path];
+  if (file) return file;
+  const hit = copiedImages.get(path);
+  if (hit) {
+    copiedImages.delete(path);
+    copiedImages.set(path,hit);
+    return hit;
+  }
+  const text = get("art-" + id).textContent;
+  const bytes = new Uint8Array(Math.ceil(length / 4) * 4);
+  for (let i = 0, j = 0; i < text.length; i += 5) {
+    let n = digit85[text.charCodeAt(i)];
+    for (let k = 1; k < 5; k++) n = n * 85 + digit85[text.charCodeAt(i+k)];
+    bytes[j++] = n >>> 24;
+    bytes[j++] = n >>> 16;
+    bytes[j++] = n >>> 8;
+    bytes[j++] = n;
+  }
+  const url = URL.createObjectURL(new Blob([bytes.subarray(0,length)],{type:mime}));
+  copiedImages.set(path,url);
+  if (copiedImages.size > 40) {
+    const oldest = copiedImages.keys().next().value;
+    URL.revokeObjectURL(copiedImages.get(oldest));
+    copiedImages.delete(oldest);
+  }
+  return url;
+}
+
+function image(path, alt, lazy = true) {
+  const img = el("img");
+  img.alt = alt;
+  img.width = data.media[path][3];
+  img.height = data.media[path][4];
+  img.loading = lazy ? "lazy" : "eager";
+  img.decoding = "async";
+  img.src = assetUrl(path);
+  return img;
+}
+
+function href(view, field, value) {
+  const params = new URLSearchParams({view});
+  if (field) params.set(field, value);
+  return "#" + params.toString();
+}
+
+function readRoute() {
+  const params = new URLSearchParams(location.hash.slice(1));
+  const view = params.get("view") === "cards" ? "cards" : "rules";
+  if (view === "cards") {
+    const card = cardById.get(params.get("card"));
+    const group = params.get("group");
+    return {view, group: categoryById.has(group) ? group : "all", card};
+  }
+  const section = params.get("section");
+  const tab = params.get("tab");
+  const chapter = params.get("chapter");
+  return {view, tab: ["book","setup"].includes(tab) ? tab : "text", section: sectionById.has(section) ? section : "",
+    chapter: data.chapters.some(c => c.id === chapter) ? chapter : ""};
+}
+
+function sidebarItem(title, link, active, count) {
+  const item = el("a", "tree-link", title);
+  item.href = link;
+  if (active) item.setAttribute("aria-current", "location");
+  if (count !== undefined) item.append(el("span", "nav-count", count));
+  return item;
+}
+
+function renderSidebar(content) {
+  const layout = get("tree");
+  layout.replaceChildren();
+  const mobile = el("nav", "mini-nav");
+  mobile.setAttribute("aria-label", "当前板块目录");
+  const {view, tab, section, group} = currentRoute;
+  const rows = view === "cards" ? [
+    ["全部卡牌", href(view), group === "all", data.cards.length],
+    ...data.categories.map(cat => [cat.label, href(view,"group",cat.id), cat.id === group, cat.count]),
+  ] : [
+    ["现行规则", href(view), tab === "text" && !section && !currentRoute.chapter],
+    ...data.chapters.map(c => [c.title,href(view,"chapter",c.id),currentRoute.chapter===c.id]),
+    ["原书对照", href(view,"tab","book"), tab === "book"],
+    ["开局便签原图", href(view,"tab","setup"), tab === "setup"],
+    ["热更新记录", href(view,"section","1"), Boolean(section)],
+  ];
+  get("sidebar-title").textContent = view === "cards" ? "牌组分类" : "规则目录";
+  for (const [index, entry] of rows.entries()) {
+    const row = el("li","tree-row");
+    if (view === "rules" && index === rows.length-3) row.classList.add("side-rule");
+    row.append(sidebarItem(...entry));
+    layout.append(row);
+    mobile.append(sidebarItem(...entry));
+  }
+  content.append(mobile);
+}
+
+function addSearch(heading, label, placeholder, onSearch) {
+  const form = el("form", "search-form");
+  form.setAttribute("role", "search");
+  const input = el("input");
+  input.type = "search";
+  input.setAttribute("aria-label", label);
+  input.placeholder = placeholder;
+  input.autocomplete = "off";
+  input.enterKeyHint = "search";
+  input.value = query[currentRoute.view];
+  form.addEventListener("submit", event => event.preventDefault());
+  input.addEventListener("input", () => {
+    query[currentRoute.view] = input.value;
+    onSearch();
+  });
+  form.append(get("search-icon").content.cloneNode(true), input);
+  heading.append(form);
+}
+
+function addHeading(content, title, subtitle) {
+  const heading = el("header", "heading");
+  const copy = el("div");
+  copy.append(el("h1", "", title), el("p", "subtle", subtitle));
+  heading.append(copy);
+  content.append(heading);
+  return heading;
+}
+
+function normalize(value) {
+  return value.normalize("NFKC").toLocaleLowerCase()
+    .replace(/−/gu, "-")
+    .replace(/([a-z])-/gu, "$1")
+    .replace(/-(?!\s*\d)|[\s–—]/gu, "");
+}
+
+function match(text, ...fields) {
+  return normalize(fields.join(" ")).includes(text);
+}
+
+function renderLatest(content) {
+  const record = el("details", "surface update-record");
+  record.open = Boolean(currentRoute.section);
+  record.append(el("summary", "", "热更新记录"));
+  const body = el("div", "update-body");
+  const heading = el("div", "heading");
+  heading.append(el("p", "subtle", "规则有出入时，以此处记录为准。"));
+  const ruleList = el("div", "rules-layout");
+  const update = () => {
+    ruleList.replaceChildren();
+    const term = normalize(query.rules);
+    for (const entry of data.sections) {
+      const matches = entry.paragraphs.map((value, index) => [value,index])
+        .filter(([value]) => !term || match(term, value, entry.title));
+      if (!matches.length) continue;
+      const block = el("section", "surface rule-section");
+      block.id = "rule-" + entry.id;
+      block.append(el("h2", "", entry.title));
+      for (const [value, index] of matches) {
+        const paragraph = el("p");
+        const card = updatedCard.get(entry.id + "-" + index);
+        const end = card && value.slice(1).search(/[”"]/u) + 2;
+        if (end > 1) {
+          const link = el("a","",value.slice(0,end));
+          link.href = href("cards","card",card.id);
+          paragraph.append(link, document.createTextNode(value.slice(end)));
+        } else {
+          paragraph.textContent = value;
+        }
+        block.append(paragraph);
+      }
+      ruleList.append(block);
+    }
+    if (!ruleList.childElementCount) ruleList.append(el("p","empty surface","没有找到匹配的规则。"));
+  };
+  addSearch(heading, "搜索热更新", "搜索规则、技能或关键词", update);
+  body.append(heading, ruleList);
+  record.append(body);
+  content.append(record);
+  update();
+}
+
+function renderOriginalRules(content) {
+  const isBook = currentRoute.tab !== "setup";
+  const heading = addHeading(content, isBook ? "原书对照" : "开局便签", isBook ? "原版书页 · 现行玩法见规则正文" : "模组桌面中的开局说明");
+  if (isBook) {
+    const original = el("button","action","查看规则书整图");
+    original.addEventListener("click", () => {
+      const book = {title:"规则书整图", file:data.book};
+      openMedia(book,[book]);
+    });
+    heading.append(original);
+    const grid = el("div","catalog-grid");
+    for (const item of data.pages) {
+      const button = el("button","card");
+      const face = el("span","card-face");
+      face.append(image(item.file, ""));
+      button.append(face,el("span","card-caption",item.title));
+      bindPreview(button,item);
+      button.addEventListener("click", () => openMedia(item,data.pages));
+      grid.append(button);
+    }
+    content.append(grid);
+  } else {
+    const note = image(data.setup, "开局提示", false);
+    note.classList.add("rule-page");
+    content.append(note);
+  }
+}
+
+function renderRulesText(content) {
+  const heading = addHeading(content,"规则介绍","2～6 人 · 现行玩法与卡牌效果");
+  const list = el("div","rules-layout current-rules");
+  const input = el("input");
+  input.type = "search";
+  input.placeholder = "查规则、建筑、卡牌或技能";
+  input.setAttribute("aria-label","搜索现行规则");
+  const form = el("form","search-form");
+  form.setAttribute("role","search");
+  form.append(get("search-icon").content.cloneNode(true),input);
+  heading.append(form);
+  form.onsubmit = event => event.preventDefault();
+  function display() {
+    const q = normalize(input.value);
+    list.replaceChildren();
+    for (const chapter of data.chapters) {
+      const block = el("section","surface rule-section");
+      block.id = "chapter-" + chapter.id;
+      block.append(el("h2","",chapter.title));
+      for (const group of chapter.groups) {
+        const all = !q || match(q,chapter.title,group.title);
+        const rows = group.lines.filter(v => v.startsWith("|"));
+        const tableMatches = rows.some(v => match(q,v));
+        const lines = group.lines.filter(v => all || (v.startsWith("|") ? tableMatches : match(q,v)));
+        if (!lines.length) continue;
+        block.append(el("h3","",group.title));
+        let table;
+        for (const value of lines) {
+          if (!value.startsWith("|")) {
+            const p = el("p");
+            const name = chapter.id==="card-rules" && value.match(/^“([^”"]+)[”"]/u);
+            const card = name && data.cards.find(c => c.aliases.includes(name[1]) &&
+              (group.title === "判定修正" ? c.modifier : c.updates.some(([s]) => sectionById.get(s).title === group.title)));
+            if (card) {
+              const link=el("a","",name[0]);
+              link.href=href("cards","card",card.id);
+              p.append(link,document.createTextNode(value.slice(name[0].length)));
+            } else p.textContent=value;
+            block.append(p);
+            continue;
+          }
+          const header = !table;
+          if (header) { table = el("table","rule-table"); block.append(table); }
+          const tr = el("tr");
+          for (const cell of value.slice(1,-1).split("|")) tr.append(el(header?"th":"td","",cell.trim()));
+          table.append(tr);
+        }
+      }
+      if (block.children.length>1) list.append(block);
+    }
+    if (!list.childElementCount) list.append(el("p","empty surface","没有找到匹配的规则。"));
+  }
+  input.addEventListener("input",display);
+  display();
+  content.append(list);
+}
+
+function cardTile(card, label) {
+  const button = el("button", "card");
+  const face = el("span", "card-face");
+  face.classList.add(card.size[0] > card.size[1] ? "landscape" : "portrait");
+  face.append(image(card.file,card.title));
+  const caption = el("span","card-caption");
+  const meta = el("span","card-meta");
+  meta.append(el("span","",label));
+  caption.append(el("span","card-name",card.title),meta);
+  button.append(face,caption);
+  bindPreview(button,card);
+  button.addEventListener("click", () => openMedia(card,selection));
+  return button;
+}
+
+const preview = get("hover-preview");
+function hidePreview() {
+  preview.hidden = true;
+  preview.replaceChildren();
+}
+function bindPreview(button,item) {
+  function show(event) {
+    if (viewer.open || event.pointerType === "touch" || !matchMedia("(any-hover:hover)").matches) return;
+    const rect = button.getBoundingClientRect();
+    const right = innerWidth - rect.right - 18;
+    const left = rect.left - 18;
+    const width = Math.min(490, Math.max(left,right));
+    if (width < 200) return;
+    preview.replaceChildren(image(item.file,item.title,false),el("p","preview-caption",[item.title,item.typeLabel].filter(Boolean).join(" · ")));
+    preview.style.width = width + "px";
+    preview.style.left = (right >= width ? rect.right + 8 : rect.left - width - 8) + "px";
+    preview.hidden = false;
+    preview.style.top = Math.max(8,Math.min(rect.top, innerHeight - preview.offsetHeight - 8)) + "px";
+  }
+  button.addEventListener("pointerenter",show);
+  button.addEventListener("pointerleave",hidePreview);
+  button.addEventListener("focus",event => { if (button.matches(":focus-visible")) show(event); });
+  button.addEventListener("blur",hidePreview);
+}
+pane.addEventListener("scroll",hidePreview,{passive:true});
+addEventListener("resize",hidePreview);
+addEventListener("blur",hidePreview);
+addEventListener("keydown",event => {if(event.key==="Escape") hidePreview();});
+
+function renderCatalog(content) {
+  const category = categoryById.get(currentRoute.group);
+  const guidance = category?.id === "villains" ? "包括六张反派牌，以及满足条件后转为反派的冥影。" :
+    category?.id === "companions" ? "普通伙伴和宝藏伙伴收录于此。六张专属反派伙伴可在「反派卡」中查找。" :
+    "悬停阅读牌面，点击可放大或翻面。";
+  const heading = addHeading(content, category?.label ?? "卡牌图鉴", guidance);
+  const bar = el("div","bar");
+  const status = el("p","subtle");
+  status.setAttribute("aria-live","polite");
+  bar.append(status);
+  const grid = el("div","catalog-grid");
+  const pager = el("div","pagination");
+  let subtype = "all";
+  let options = [];
+  if (category?.id === "companions") options = [["all","全部"],["companions","普通伙伴"],["treasure","宝藏伙伴"]];
+  if (category?.id === "villains") options = [["all","全部"],["villains","常规反派"],["treasure","条件反派"]];
+  if (category?.id === "treasure") options = [["all","全部"],["companions","伙伴"],["gear","道具"],["quests","任务"]];
+  const filters = el("div","subfilters");
+  for (const [value,name] of options) {
+    const option = el("button","",name);
+    option.type = "button";
+    option.dataset.value = value;
+    option.addEventListener("click",() => { subtype = value; currentPage = 1; update(); });
+    filters.append(option);
+  }
+  if (options.length) {
+    filters.setAttribute("role","group");
+    filters.setAttribute("aria-label","细分牌型");
+    content.append(filters);
+  }
+  const previous = el("button","action","上一页");
+  const pageLabel = el("span","subtle");
+  const next = el("button","action","下一页");
+  pager.append(previous,pageLabel,next);
+  const update = () => {
+    hidePreview();
+    const term = normalize(query.cards);
+    selection = data.cards.filter(card =>
+      (!category || card.groups.includes(category.id)) &&
+      (subtype === "all" || (category?.id === "treasure" ? card.groups.includes(subtype) : card.category === subtype)) &&
+      (!term || match(term,card.title,card.typeLabel,...card.aliases)));
+    for (const button of filters.children) button.setAttribute("aria-pressed",String(button.dataset.value === subtype));
+    const pages = Math.max(1,Math.ceil(selection.length / pageSize));
+    currentPage = Math.min(currentPage,pages);
+    const start = (currentPage - 1) * pageSize;
+    grid.replaceChildren(...selection.slice(start,start + pageSize)
+      .map(card => cardTile(card,card.typeLabel)));
+    if (!selection.length) grid.append(el("p","empty surface","没有找到匹配的卡牌。"));
+    status.textContent = "共 " + selection.length + " 张";
+    pageLabel.textContent = currentPage + " / " + pages;
+    pager.hidden = pages === 1;
+    previous.disabled = currentPage === 1;
+    next.disabled = currentPage === pages;
+  };
+  addSearch(heading,"搜索卡牌","搜索中英文卡名",() => {currentPage=1; update();});
+  previous.addEventListener("click", () => {currentPage--; update(); pane.scrollTop=0;});
+  next.addEventListener("click", () => {currentPage++; update(); pane.scrollTop=0;});
+  content.append(bar,grid,pager);
+  update();
+}
+
+function openMedia(item, list) {
+  hidePreview();
+  viewer.classList.remove("zoomed");
+  activeMedia = {item, list};
+  flipped = false;
+  updateViewer();
+  if (!viewer.open) viewer.showModal();
+  viewer.scrollTop = 0;
+}
+
+function updateViewer() {
+  const {item, list} = activeMedia;
+  const artwork = flipped ? item.back : item.file;
+  get("viewer-title").textContent = item.title;
+  const img = get("viewer-image");
+  img.src = assetUrl(artwork);
+  img.alt = item.title + (flipped ? " · 牌背" : "");
+  const original = get("viewer-original");
+  original.href = img.src;
+  const ext = data.media[artwork][2].split("/")[1];
+  original.download = item.title + (flipped ? "（牌背）" : "") + "." + ext;
+  get("viewer-zoom").textContent = viewer.classList.contains("zoomed") ? "适应窗口" : "放大阅读";
+  const flip = get("viewer-flip");
+  flip.hidden = !item.back;
+  flip.textContent = flipped ? "查看牌面" : "查看牌背";
+  const changes = get("viewer-changes");
+  changes.replaceChildren();
+  changes.hidden = !(item.modifier || item.clarification) || flipped;
+  if (!changes.hidden) {
+    changes.append(el("h3","","结算说明"));
+    if (item.modifier) {
+      changes.append(el("p","",item.modifier.now));
+      if (item.id === "66111") changes.append(el("p","","速度为 3，见翅膀图标。"));
+      changes.append(el("p","subtle","旧牌面写的是「" + item.modifier.before + "」。同一效果只应用一次。"));
+    }
+    if (item.clarification) changes.append(el("p","",item.clarification));
+  }
+  const copy = get("viewer-copy");
+  copy.replaceChildren();
+  if (item.category) {
+    const label = item.typeLabel;
+    const englishName = item.aliases[0] === item.title ? "" : item.aliases[0];
+    copy.append(el("p","subtle", [label,englishName].filter(Boolean).join(" · ")));
+    if (item.updates.length) {
+      const record = el("details","surface update-record");
+      record.append(el("summary","","热更新原文"));
+      const body = el("div","update-body");
+      for (const [section,index] of item.updates) {
+        body.append(el("p","",sectionById.get(section).paragraphs[index]));
+      }
+      const anchor = el("a","action","查看卡牌现行效果");
+      anchor.href = href("rules","chapter","card-rules");
+      anchor.addEventListener("click", () => viewer.close());
+      body.append(anchor);
+      record.append(body);
+      copy.append(record);
+    }
+  }
+  const index = list.indexOf(item);
+  get("viewer-prev").disabled = index <= 0;
+  get("viewer-next").disabled = index < 0 || index >= list.length - 1;
+  get("viewer-nav").hidden = list.length < 2;
+}
+
+function stepViewer(offset) {
+  const {item,list} = activeMedia;
+  const next = list[list.indexOf(item) + offset];
+  if (next) openMedia(next,list);
+}
+
+function render() {
+  hidePreview();
+  const old = currentRoute;
+  currentRoute = readRoute();
+  const {view,tab,section,card} = currentRoute;
+  if (old?.view !== view || old?.group !== currentRoute.group) currentPage=1;
+  if (old?.view !== view) query[view] = "";
+  if (section) query.rules = "";
+  for (const id of ["rules","cards"]) {
+    const nav = get("nav-" + id);
+    if (id === view) nav.setAttribute("aria-current","page");
+    else nav.removeAttribute("aria-current");
+  }
+  const content = get("content");
+  content.replaceChildren();
+  renderSidebar(content);
+  if (view === "cards") renderCatalog(content);
+  else {
+    if (tab === "text") {
+      renderRulesText(content);
+      renderLatest(content);
+    } else renderOriginalRules(content);
+  }
+  content.append(get("project-credit").content.cloneNode(true));
+  pane.scrollTop=0;
+  if (section) get("rule-" + section)?.scrollIntoView({block:"start"});
+  if (currentRoute.chapter) get("chapter-" + currentRoute.chapter)?.scrollIntoView({block:"start"});
+  if (card) {
+    const nearby = data.cards.filter(item => item.category === card.category);
+    openMedia(card,nearby);
+  } else if (viewer.open) {
+    viewer.close();
+  }
+}
+
+get("viewer-zoom").addEventListener("click",() => {
+  const zoomed = viewer.classList.toggle("zoomed");
+  get("viewer-zoom").textContent = zoomed ? "适应窗口" : "放大阅读";
+});
+get("viewer-close").addEventListener("click", () => viewer.close());
+get("viewer-flip").addEventListener("click", () => {flipped=!flipped; updateViewer();});
+get("viewer-prev").addEventListener("click", () => stepViewer(-1));
+get("viewer-next").addEventListener("click", () => stepViewer(1));
+viewer.addEventListener("click",event => {if (event.target === viewer) viewer.close();});
+viewer.addEventListener("close", () => {
+  const route = readRoute();
+  if (route.card) {
+    const hash = href("cards","group",route.card.category);
+    try {history.replaceState(null,"",hash); render();} catch (_) {location.hash = hash;}
+  }
+});
+get("theme").addEventListener("click", () => {
+  const dark = document.documentElement.classList.toggle("darkmode");
+  remember("theme",dark ? "dark" : "light");
+});
+document.documentElement.classList.toggle("darkmode",stored("theme","light") === "dark");
+addEventListener("hashchange",render);
+render();
+
+</script>
+</body>
+</html>
