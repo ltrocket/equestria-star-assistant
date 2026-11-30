@@ -128,7 +128,8 @@ h3 {font-size: 17px; margin-bottom: 6px}
 .viewer-copy p {white-space: pre-line; overflow-wrap: anywhere}
 .viewer-actions {display: flex; justify-content: center; flex-wrap: wrap; gap: 8px}
 .viewer-nav {display: flex; justify-content: space-between; padding: 0 16px 16px; gap: 12px}
-.rule-page {max-width: min(100%,650px); display: block; margin: auto}
+.setup-note {display:block; width:min(100%,960px); margin:0 auto; padding:0; border:0; background:transparent; cursor:zoom-in}
+.setup-note img {display:block; width:100%; height:auto}
 .update-record {margin-top: 18px}
 .update-record summary {min-height: 44px; padding: 10px 14px; color: var(--muted); cursor: pointer}
 .update-record[open] > summary {border-bottom: 1px solid var(--edge)}
@@ -607,8 +608,12 @@ function renderOriginalRules(content) {
     }
     content.append(grid);
   } else {
-    const note = image(data.setup, "开局提示", false);
-    note.classList.add("rule-page");
+    const item = {title:"开局提示", file:data.setup};
+    const note = el("button","setup-note");
+    note.type = "button";
+    note.setAttribute("aria-label", "放大查看开局提示");
+    note.append(image(item.file, item.title, false));
+    note.addEventListener("click", () => openMedia(item, [item]));
     content.append(note);
   }
 }
