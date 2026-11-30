@@ -190,7 +190,8 @@ h3 {font-size: 17px; margin-bottom: 6px}
 <template id="project-credit">
   <footer class="project-credit">
     <strong>小马国之星助手 · Equestria Star Assistant</strong>
-    <p>ltrocket 制作的非官方学习助手，用于查阅规则、热更新和卡牌。桌游《小马国之星》（Equestria Star）由原作者制作，原作封面署名 Board Game Is Magic。ltrocket 仅制作本助手。</p>
+    <p>助手制作：ltrocket（Rosa） · 个人 QQ 3329774145</p>
+    <p>这是用于查阅规则、热更新和卡牌的非官方学习助手。桌游《小马国之星》（Equestria Star）由原作者制作，原作封面署名 Board Game Is Magic。Rosa 仅制作本助手。</p>
     <p>伙伴卡译名与外号参考 <a href="https://www.equestriacn.com/mlp-character-location-namelist">EquestriaCN</a>、<a href="https://mlp.huijiwiki.com/wiki/译名表/旧">小马中文维基</a>和 <a href="https://fimtale.com/zh-cn">FimTale</a> 等中文马圈资料。CP 检索参考 <a href="https://blog.sina.cn/dpool/blog/s/blog_bbb7dd750102v52p.html">马迷配对整理</a>、<a href="https://moegirl.uk/瑞瑞">萌娘百科</a>和 <a href="https://fimtale.com/channel/831/topics">FimTale 配对频道</a>。</p>
   </footer>
 </template>
@@ -473,6 +474,7 @@ function addHeading(content, title, subtitle) {
   const heading = el("header", "heading");
   const copy = el("div");
   copy.append(el("h1", "", title), el("p", "subtle", subtitle));
+  copy.append(el("p", "subtle", "桌游是魔法玩家群 · QQ 群号 241518994"));
   heading.append(copy);
   content.append(heading);
   return heading;
