@@ -270,6 +270,20 @@ h3 { margin-bottom: 6px; font-size: 1.0625rem; line-height: 1.5; }
   .brand-icon { width: 24px; height: 24px; }
   .main-nav a { padding-inline: 6px; }
 }
+.release-list { display: grid; gap: 14px; }
+.release-heading { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; }
+.release-type { color: var(--accent); font-weight: 700; }
+.release-date { color: var(--muted); font-size: .875rem; }
+.release-list .update-body { display: grid; gap: 10px; }
+.release-list .update-body > p { margin: 0; }
+.release-list .rules-layout { gap: 10px; }
+@media (max-width: 560px) {
+  #toolbar { flex-wrap: wrap; gap: 4px 8px; }
+  .brand { flex: 1; }
+  #theme { order: 1; }
+  .main-nav { order: 2; width: 100%; }
+  .main-nav a { flex: 1; min-height: 40px; }
+}
 </style>
 </head>
 <body>
@@ -282,6 +296,7 @@ h3 { margin-bottom: 6px; font-size: 1.0625rem; line-height: 1.5; }
     <nav class="main-nav" aria-label="板块">
       <a id="nav-rules" href="#view=rules">规则介绍</a>
       <a id="nav-cards" href="#view=cards">卡牌图鉴</a>
+      <a id="nav-updates" href="#view=updates">更新日志</a>
     </nav>
     <button id="theme" type="button" aria-label="切换亮色或深色" title="切换亮色或深色"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20.1 15.1A8.5 8.5 0 0 1 8.9 3.9a8.5 8.5 0 1 0 11.2 11.2Z"/></svg></button>
   </header>
@@ -350,7 +365,145 @@ let pairings = [];
 let catalogRequest;
 const sectionById = new Map(data.sections.map(section => [section.id, section]));
 const categoryById = new Map(data.categories.map(category => [category.id, category]));
-const query = {rules: "", cards: ""};
+const query = {rules: "", cards: "", updates: ""};
+// Dates are verified website release/first-record dates (KST), not inferred original game release dates.
+const releaseEntries = [
+  [
+    "assistant",
+    "2026.12.26.1",
+    "2026-12-26",
+    "独立更新日志",
+    "新增独立更新日志导航，区分游戏热更新与助手更新，保留历史并支持搜索。"
+  ],
+  [
+    "assistant",
+    "b2bb66e",
+    "2026-12-26",
+    "维护规范与图库索引",
+    "记录维护规范，建立跨分类图库索引。"
+  ],
+  [
+    "game",
+    "3.h",
+    "2026-12-26",
+    "现行游戏热更新",
+    "原作发布时间未记录；本站收录于 2026-12-26。",
+    "current"
+  ],
+  [
+    "assistant",
+    "a1c02eb",
+    "2026-12-26",
+    "同步 3.h",
+    "同步现行规则、卡面和预览。"
+  ],
+  [
+    "assistant",
+    "6fa0202",
+    "2026-12-03",
+    "轻量预览与移动端",
+    "优化牌面预览、规则首页和移动端目录。"
+  ],
+  [
+    "assistant",
+    "6efbfda",
+    "2026-12-01",
+    "界面优化",
+    "统一明暗配色、文字层级和响应式间距。"
+  ],
+  [
+    "assistant",
+    "877e1fd",
+    "2026-12-01",
+    "大布莱恩别名",
+    "收录中文别名。"
+  ],
+  [
+    "assistant",
+    "b508b75",
+    "2026-12-01",
+    "灰琪显示名",
+    "更新灰琪卡牌的显示名。"
+  ],
+  [
+    "assistant",
+    "6380967",
+    "2026-11-30",
+    "搜索优化",
+    "补充暮光与崔克茜的搜索词，支持 BBBFF 组合。"
+  ],
+  [
+    "assistant",
+    "1a2c939",
+    "2026-11-30",
+    "群号与译名",
+    "调整群号位置，区分冥影本名与暗影形态译名。"
+  ],
+  [
+    "assistant",
+    "158505e",
+    "2026-11-30",
+    "开局便签",
+    "按原图比例显示并支持放大。"
+  ],
+  [
+    "assistant",
+    "c97178c",
+    "2026-11-30",
+    "社群与署名",
+    "展示玩家群、助手署名和联系方式。"
+  ],
+  [
+    "assistant",
+    "04e18e7",
+    "2026-11-30",
+    "别名优化",
+    "收录崔嫂、大师姐等昵称及苹果家族检索。"
+  ],
+  [
+    "assistant",
+    "26e60bb",
+    "2026-11-30",
+    "CP 搜索",
+    "支持林檎同义检索与中文 CP 成员查询。"
+  ],
+  [
+    "assistant",
+    "ec55903",
+    "2026-11-30",
+    "飞板璐别名",
+    "补充飞板璐昵称与 KFC 搜索。"
+  ],
+  [
+    "assistant",
+    "4e93fd5",
+    "2026-11-30",
+    "马圈昵称",
+    "扩充已核实的中文马圈昵称。"
+  ],
+  [
+    "assistant",
+    "5be0809",
+    "2026-11-30",
+    "中文译名",
+    "支持中文马圈译名搜索。"
+  ],
+  [
+    "assistant",
+    "14c5e9b",
+    "2026-11-30",
+    "图鉴首次完整上线",
+    "首批规则和卡牌图鉴发布。"
+  ],
+  [
+    "game",
+    "未标明（3.h 之前）",
+    "2026-11-30",
+    "上一版游戏热更新",
+    "原作版本号与发布时间未记录；本站最早收录于 2026-11-30。",
+    "previous"
+  ]
+];
 const pageSize = 12;
 let currentPage = 1;
 let currentRoute;
@@ -400,7 +553,10 @@ function href(view, field, value) {
 
 function readRoute() {
   const params = new URLSearchParams(location.hash.slice(1));
-  const view = params.get("view") === "cards" ? "cards" : "rules";
+  const requested = params.get("view");
+  const legacySection = requested !== "cards" && sectionById.has(params.get("section"));
+  const view = requested === "cards" ? "cards" : requested === "updates" || legacySection ? "updates" : "rules";
+  if (view === "updates") return {view, section: legacySection ? params.get("section") : "", filter: ["game","assistant"].includes(params.get("filter")) ? params.get("filter") : "all"};
   if (view === "cards") {
     const card = cardById.get(params.get("card"));
     const group = params.get("group");
@@ -433,20 +589,23 @@ function renderSidebar(content) {
   const rows = view === "cards" ? [
     ["全部卡牌", href(view), group === "all", data.cards.length],
     ...data.categories.map(cat => [cat.label, href(view,"group",cat.id), cat.id === group, cat.count]),
+  ] : view === "updates" ? [
+    ["全部更新", href(view), currentRoute.filter === "all"],
+    ["游戏热更新", href(view,"filter","game"), currentRoute.filter === "game"],
+    ["助手更新", href(view,"filter","assistant"), currentRoute.filter === "assistant"],
   ] : [
     ["现行规则", href(view), tab === "text" && !section && !currentRoute.chapter],
     ...data.chapters.map(c => [c.title,href(view,"chapter",c.id),currentRoute.chapter===c.id]),
     ["原书对照", href(view,"tab","book"), tab === "book"],
     ["开局便签原图", href(view,"tab","setup"), tab === "setup"],
-    ["热更新记录", href(view,"section","1"), Boolean(section)],
   ];
-  const title = view === "cards" ? "牌组分类" : "规则目录";
+  const title = view === "cards" ? "牌组分类" : view === "updates" ? "更新分类" : "规则目录";
   const selected = rows.find(entry => entry[2]);
   get("sidebar-title").textContent = title;
   summary.append(el("span","menu-label",title), el("strong","menu-current",selected?.[0] || title));
   for (const [index, entry] of rows.entries()) {
     const row = el("li","tree-row");
-    if (view === "rules" && index === rows.length-3) row.classList.add("side-rule");
+    if (view === "rules" && index === rows.length-2) row.classList.add("side-rule");
     row.append(sidebarItem(...entry));
     layout.append(row);
     const link = sidebarItem(...entry);
@@ -547,62 +706,57 @@ function findPairings(term, pairs) {
   return pairs.filter(pair => pair.aliases.has(key) || pair.aliases.has(base));
 }
 
-function renderLatest(content) {
-  const record = el("details", "surface update-record");
-  record.open = Boolean(currentRoute.section);
-  record.append(el("summary", "", "热更新记录"));
-  const body = el("div", "update-body");
-  const heading = el("div", "heading");
-  heading.append(el("p", "subtle", "当前版本 · 热更新 3.h"));
-  const ruleList = el("div", "rules-layout");
+function renderUpdates(content) {
+  const heading = addHeading(content, "更新日志", "游戏热更新与助手更新 · 按本站发布日期倒序（韩国时间）");
+  const list = el("div", "release-list");
   const update = () => {
-    ruleList.replaceChildren();
-    const term = normalize(query.rules);
-    for (const entry of data.sections) {
-      const matches = entry.paragraphs.map((value, index) => [value,index])
-        .filter(([value]) => !term || match(term, value, entry.title));
-      if (!matches.length) continue;
-      const block = el("section", "surface rule-section");
-      block.id = "rule-" + entry.id;
-      block.append(el("h2", "", entry.title));
-      for (const [value, index] of matches) {
-        const paragraph = el("p");
-        const cardId = data.updateLinks[entry.id + "-" + index];
-        const end = cardId && value.slice(1).search(/[”"]/u) + 2;
-        if (end > 1) {
-          const link = el("a","",value.slice(0,end));
-          link.href = href("cards","card",cardId);
-          paragraph.append(link, document.createTextNode(value.slice(end)));
-        } else {
-          paragraph.textContent = value;
+    list.replaceChildren();
+    const term = normalize(query.updates);
+    const filter = currentRoute.filter;
+    const newest = new Set();
+    const ordered = [...releaseEntries].sort((a,b) => b[2].localeCompare(a[2]));
+    for (const [type,version,date,title,description,key] of ordered) {
+      const first = !newest.has(type);
+      newest.add(type);
+      if (filter !== "all" && type !== filter) continue;
+      const sections = key === "current" ? data.sections : key === "previous" ? data.previousUpdate : [];
+      const label = type === "game" ? "游戏热更新" : "助手更新";
+      const matchesMeta = !term || match(term,version,date,title,description,label);
+      const matchesSections = sections.map(entry => ({entry, paragraphs: entry.paragraphs.map((value,index) => [value,index]).filter(([value]) => matchesMeta || match(term,value,entry.title))})).filter(row => row.paragraphs.length);
+      if (!matchesMeta && !matchesSections.length) continue;
+      const record = el("details", "surface update-record");
+      record.open = first || Boolean(term) || (key === "current" && Boolean(currentRoute.section));
+      const summary = el("summary");
+      const meta = el("span","release-heading");
+      meta.append(el("span","release-type",label),el("strong","","版本 "+version+" · "+title),el("span","release-date",(type === "game" ? "本站收录：" : "发布时间：")+date));
+      summary.append(meta);
+      const body = el("div","update-body");
+      body.append(el("p","",description));
+      for (const {entry,paragraphs} of matchesSections) {
+        const block = el("section","surface rule-section");
+        if (key === "current") block.id = "rule-" + entry.id;
+        block.append(el("h2","",entry.title));
+        for (const [value,index] of paragraphs) {
+          const p = el("p");
+          const cardId = key === "current" && data.updateLinks[entry.id + "-" + index];
+          const end = cardId && value.slice(1).search(/[”"]/u) + 2;
+          if (end > 1) {
+            const link = el("a","",value.slice(0,end));
+            link.href = href("cards","card",cardId);
+            p.append(link,document.createTextNode(value.slice(end)));
+          } else p.textContent = value;
+          block.append(p);
         }
-        block.append(paragraph);
+        body.append(block);
       }
-      ruleList.append(block);
+      record.append(summary,body);
+      list.append(record);
     }
-    if (!ruleList.childElementCount) ruleList.append(el("p","empty surface","没有找到匹配的规则。"));
+    if (!list.childElementCount) list.append(el("p","empty surface","没有找到匹配的更新。"));
   };
-  addSearch(heading, "搜索热更新", "搜索规则、技能或关键词", update);
-  body.append(heading, ruleList);
-  const history = el("details","surface update-record");
-  history.append(el("summary","","上一版热更新原文（历史记录）"));
-  history.addEventListener("toggle", () => {
-    if (!history.open || history.childElementCount > 1) return;
-    const old = el("div","update-body");
-    for (const section of data.previousUpdate) {
-      old.append(el("h3","",section.title));
-      for (const paragraph of section.paragraphs) old.append(el("p","",paragraph));
-    }
-    history.append(old);
-  });
-  body.append(history);
-
-  record.append(body);
-  content.append(record);
-  if (record.open) update();
-  record.addEventListener("toggle", () => {
-    if (record.open && !ruleList.childElementCount) update();
-  });
+  addSearch(heading,"搜索更新日志","搜索版本、日期、规则或关键词",update);
+  content.append(el("p","subtle","游戏的原作发布日期如未记录，以本站首次收录日期明确标注；历史助手版本使用可追溯的提交号。"),list);
+  update();
 }
 
 function renderOriginalRules(content) {
@@ -886,6 +1040,7 @@ function render() {
     get("sidebar-title").textContent = "牌组分类";
     get("nav-cards").setAttribute("aria-current","page");
     get("nav-rules").removeAttribute("aria-current");
+    get("nav-updates").removeAttribute("aria-current");
     if (!catalogRequest) {
       catalogRequest = loadCatalog().then(() => {
         if (wantsCards()) render();
@@ -907,8 +1062,8 @@ function render() {
   const {view,tab,section,card} = currentRoute;
   if (old?.view !== view || old?.group !== currentRoute.group) currentPage=1;
   if (old?.view !== view) query[view] = "";
-  if (section) query.rules = "";
-  for (const id of ["rules","cards"]) {
+  if (section) query.updates = "";
+  for (const id of ["rules","cards","updates"]) {
     const nav = get("nav-" + id);
     if (id === view) nav.setAttribute("aria-current","page");
     else nav.removeAttribute("aria-current");
@@ -917,11 +1072,10 @@ function render() {
   content.replaceChildren();
   renderSidebar(content);
   if (view === "cards") renderCatalog(content);
+  else if (view === "updates") renderUpdates(content);
   else {
-    if (tab === "text") {
-      renderRulesText(content);
-      renderLatest(content);
-    } else renderOriginalRules(content);
+    if (tab === "text") renderRulesText(content);
+    else renderOriginalRules(content);
   }
   content.append(get("project-credit").content.cloneNode(true));
   pane.scrollTop=0;
