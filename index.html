@@ -64,6 +64,7 @@ body {
   color: var(--ink);
   background: var(--page);
   cursor: default;
+  caret-color: transparent;
   font: 1rem/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Microsoft YaHei", sans-serif;
 }
 a { color: var(--accent); text-underline-offset: .2em; cursor: pointer; }
@@ -133,7 +134,7 @@ h3 { margin-bottom: 6px; font-size: 1.0625rem; line-height: 1.5; }
   padding: 0 13px; border: 1px solid var(--edge); border-radius: 9px; background: var(--surface);
 }
 .search-form svg { flex: none; width: 19px; height: 19px; color: var(--accent); }
-.search-form input { width: 100%; min-width: 0; padding: 9px 0; border: 0; background: transparent; cursor: text; }
+.search-form input { width: 100%; min-width: 0; padding: 9px 0; border: 0; background: transparent; cursor: text; caret-color: currentColor; }
 .search-form input::placeholder { color: var(--muted); opacity: 1; }
 .search-form:focus-within { outline: 2px solid var(--focus); outline-offset: 1px; }
 .search-form input:focus-visible { outline: none; }
@@ -375,6 +376,13 @@ const categoryById = new Map(data.categories.map(category => [category.id, categ
 const query = {rules: "", cards: "", updates: ""};
 // Dates are verified website release/first-record dates (KST), not inferred original game release dates.
 const releaseEntries = [
+  [
+    "assistant",
+    "2026.12.26.4",
+    "2026-12-26",
+    "静态文字插入光标修复",
+    "点击不可编辑的文字时不再显示竖形插入光标；搜索框保留输入光标，正常拖动选择文字及复制不受影响。"
+  ],
   [
     "assistant",
     "2026.12.26.3",
@@ -1134,6 +1142,12 @@ get("theme").addEventListener("click", () => {
   remember("theme",dark ? "dark" : "light");
 });
 document.documentElement.classList.toggle("darkmode",stored("theme","light") === "dark");
+// Clear only collapsed page selections created by clicking static content.
+document.addEventListener("click", event => {
+  if (event.target.closest("input, textarea, [contenteditable='true']")) return;
+  const selection = window.getSelection();
+  if (selection?.isCollapsed && selection.rangeCount) selection.removeAllRanges();
+}, true);
 addEventListener("hashchange",render);
 render();
 
